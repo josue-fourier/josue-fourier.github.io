@@ -1151,6 +1151,65 @@ body.modo-simple .p2-layout { grid-template-columns: 1fr; max-width: 760px; marg
 .s-ref .s-ok { color: var(--text-muted); font-weight: 600; font-size: 13px; }
 .s-nota { font-size: 14.5px; color: var(--text-dim); margin-top: 4px; }
 
+/* Laboratorios guiados del modo simple (estilo PhET) */
+.lab { margin-bottom: 18px; }
+.lab-cols { display: grid; grid-template-columns: minmax(240px, 0.85fr) 1.6fr; gap: 18px; align-items: start; }
+.mision { background: var(--bg-card); border: 1px solid var(--border); border-radius: 14px; padding: 16px 18px; position: sticky; top: 80px; }
+.mision h3 { font-size: 16px; margin-bottom: 10px; }
+.mision ol { list-style: none; display: grid; gap: 8px; }
+.mision li { display: flex; gap: 10px; align-items: flex-start; font-size: 14.5px; color: var(--text-muted); padding: 8px 10px; border-radius: 10px; transition: background .3s; }
+.mision li.actual { background: var(--amber-soft); color: var(--text); box-shadow: inset 3px 0 0 var(--amber); }
+.mision li.hecho { color: var(--text-dim); }
+.mision .marca { flex: none; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font-size: 12.5px; font-weight: 800; background: var(--bg-card-2); color: var(--text-muted); }
+.mision li.actual .marca { background: var(--amber); color: #fff; }
+.mision li.hecho .marca { background: var(--green); color: #fff; }
+.mision-prog { font-size: 12px; font-weight: 700; color: var(--amber-dark); background: var(--amber-soft); border-radius: 999px; padding: 2px 8px; margin-left: 6px; white-space: nowrap; }
+.lab-fin { margin-top: 10px; font-weight: 800; color: var(--green-dark); font-size: 15px; }
+.lab-mesa { background: var(--bg-card); border: 1px solid var(--border); border-radius: 14px; padding: 18px 20px; display: grid; gap: 10px; }
+.lab-etq { font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--text-muted); font-weight: 700; margin-top: 4px; }
+.lab-input { font: 600 18px var(--mono); padding: 10px 12px; border: 2px solid var(--border-strong); border-radius: 10px; width: 100%; }
+.lab-input:focus { outline: none; border-color: var(--blue); }
+.tira { display: grid; grid-template-columns: repeat(32, 1fr); gap: 2px; height: 26px; }
+.tira i { border-radius: 3px; transition: background .25s; }
+.lab-hex { font-family: var(--mono); font-size: 12px; color: var(--text-muted); }
+.segm { display: inline-flex; border: 1px solid var(--border-strong); border-radius: 10px; overflow: hidden; width: fit-content; }
+.segm button { border: 0; background: var(--bg-card); padding: 8px 16px; font: 700 14px var(--sans); cursor: pointer; color: var(--text-dim); }
+.segm button + button { border-left: 1px solid var(--border-strong); }
+.segm button.on { background: var(--blue); color: #fff; }
+.lab-w input { width: 100%; accent-color: var(--blue); }
+.lab-w-et { display: flex; justify-content: space-between; font-size: 13px; color: var(--text-dim); text-align: center; }
+.lab-w-et small { color: var(--text-muted); }
+.lab-res { display: grid; gap: 10px; }
+.lab-firma { background: var(--bg-card-2); border-radius: 12px; padding: 12px 14px; display: grid; gap: 6px; font-size: 15px; }
+.peso { height: 14px; background: var(--border); border-radius: 7px; overflow: hidden; }
+.peso i { display: block; height: 100%; background: var(--blue); border-radius: 7px; transition: width .6s ease; }
+.veredicto { font-size: 16px; font-weight: 800; padding: 10px 14px; border-radius: 10px; }
+.veredicto.ok { background: var(--green-soft); color: var(--green-dark); }
+.veredicto.no { background: var(--red-soft); color: var(--red-dark); animation: sacudir .35s; }
+@keyframes sacudir { 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+.medidor { display: grid; gap: 6px; font-size: 15px; padding: 12px 14px; border-radius: 12px; border: 2px solid var(--border); }
+.medidor.rojo { border-color: var(--red); } .medidor.ambar { border-color: var(--amber); } .medidor.verde { border-color: var(--green); background: var(--green-soft); }
+.medidor .peso i { background: var(--red); }
+.medidor-num { font-size: 26px; font-weight: 800; font-family: var(--mono); }
+.medidor.verde .medidor-num { color: var(--green-dark); }
+.lab-acc { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.lab-acc .lab-firma, .lab-acc .lab-leccion, .lab-acc .veredicto { flex-basis: 100%; }
+.lab-pista { flex-basis: 100%; font-size: 13.5px; color: var(--text-muted); }
+.lab-leccion { font-size: 15px; }
+.lab-firma.falsificada { position: relative; background: var(--red-soft); font-family: var(--mono); font-weight: 700; color: var(--red-dark); }
+.timbre-lab { justify-self: start; border: 3px solid var(--green); color: var(--green); padding: 4px 10px; border-radius: 8px; transform: rotate(-4deg); animation: timbrar .5s cubic-bezier(.2,1.6,.4,1) both; font-family: var(--sans); }
+.hojas-lab { display: grid; grid-template-columns: repeat(16, 1fr); gap: 5px; }
+.hojas-lab i { aspect-ratio: 1; border-radius: 50%; border: 2px solid var(--green); background: var(--bg-card); }
+.hojas-lab i.gastada { background: var(--border-strong); border-color: var(--border-strong); }
+.hojas-lab i.ultima { background: var(--blue); border-color: var(--blue-dark); }
+.escalera-lab { list-style: none; display: grid; gap: 6px; }
+.escalera-lab li { padding: 8px 12px; border-radius: 10px; font-size: 14.5px; background: var(--bg-card-2); }
+.escalera-lab li.ok { background: var(--blue-soft); animation: aparecer .4s both; }
+.escalera-lab li.ok:first-child { background: var(--green-soft); }
+.escalera-lab li.pend { color: var(--text-muted); border: 1px dashed var(--border-strong); background: none; }
+.escalera-lab code { font-family: var(--mono); font-size: 12.5px; color: var(--text-muted); margin-left: 6px; }
+body.modo-simple #view-p2 .p2-layout .card .card-title { display: none; }
+
 /* El proyecto en 30 segundos */
 .escena.proyecto { grid-template-columns: 1fr; max-width: 1000px; }
 .escena.proyecto .texto p { max-width: none; }
@@ -1195,6 +1254,11 @@ body.modo-simple .p2-layout { grid-template-columns: 1fr; max-width: 760px; marg
   .fila-hash code { font-size: 12px; }
   .tree-scroll { overflow-x: auto; }
   .p-pasos, .p-cifras, .p-equipo ul { grid-template-columns: 1fr 1fr; }
+  .lab-cols { grid-template-columns: 1fr; }
+  .mision { position: static; padding: 12px 14px; }
+  .mision li:not(.actual) { display: none; }  /* en celular, solo el paso actual */
+  .hojas-lab { grid-template-columns: repeat(8, 1fr); }
+  .medidor-num { font-size: 22px; }
   .p-pasos { grid-template-columns: 1fr; }
   .s-cabeza { display: none; }
   .s-fila { grid-template-columns: 1fr auto; gap: 4px 10px; }

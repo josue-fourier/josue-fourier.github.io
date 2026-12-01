@@ -1,4 +1,4 @@
-{% load static %}{% load i18n %}{% get_current_language as CURRENT_LANG %}{% with v="7" %}<!DOCTYPE html>
+{% load static %}{% load i18n %}{% get_current_language as CURRENT_LANG %}{% with v="10" %}<!DOCTYPE html>
 <html lang="es">
 <head>
   <meta charset="UTF-8">
@@ -205,7 +205,7 @@
           </h2>
           <p>Lamport, WOTS (w = 4, 16 y 256) y Merkle firman tu mensaje, y probamos 3 engaños contra cada uno.</p>
         </div>
-        <div class="controls">
+        <div class="controls solo-experto">
           <div class="msg-input-wrap">
             <span>msg:</span>
             <input id="p1-msg-input" type="text" value="Contrato digital TEL252" />
@@ -214,13 +214,13 @@
         </div>
       </div>
 
-      <div class="guia">
+      <div class="guia solo-experto">
         <div><h3>Qué ves</h3><p>Tu mensaje firmado de cinco formas, y tres intentos de engaño.</p></div>
         <div><h3>Fíjate</h3><p>Cambia una letra: la huella cambia entera.</p></div>
         <div><h3>Por qué importa</h3><p>Todas detectan el engaño. Lo que cambia es el tamaño.</p></div>
       </div>
 
-      <div class="avalanche-grid">
+      <div class="avalanche-grid solo-experto">
         <div class="hash-box">
           <div class="lbl">Mensaje original · SHA-256</div>
           <div class="msg-txt" id="p1-orig-msg">"Contrato digital TEL252"</div>
@@ -233,7 +233,7 @@
         </div>
       </div>
 
-      <div class="card solo-simple"><div id="p1-simple"></div></div>
+      <div class="lab solo-simple" id="lab1"></div>
       <div class="schemes-grid solo-experto" id="p1-schemes-grid"></div>
 
       <div class="card solo-experto">
@@ -256,7 +256,6 @@
           <p>Una víctima firma 6 pagos con la misma llave Lamport. Mallory junta los sellos y firma un pago propio, sin la llave privada.</p>
         </div>
         <div class="controls">
-          <button class="btn btn-danger btn-grande solo-simple" id="btn-p2-next" type="button">Siguiente paso</button>
           <button class="btn solo-experto" id="btn-p2-reset">↻ Nueva víctima</button>
           <button class="btn btn-amber solo-experto" id="btn-p2-step">+ Interceptar firma (k+1)</button>
           <button class="btn btn-danger solo-experto" id="btn-p2-auto">⚡ Ejecutar ataque completo</button>
@@ -269,7 +268,7 @@
         <div><h3>Por qué importa</h3><p>Con 6 firmas, falsifica en milisegundos.</p></div>
       </div>
 
-      <div class="narrador solo-simple" id="p2-narra" aria-live="polite"></div>
+      <div class="lab solo-simple" id="lab2"></div>
 
       <div class="p2-layout">
         <div class="card">
@@ -356,7 +355,6 @@
           <p>Cada firma gasta una hoja del árbol (h = 4, w = 16) y trae el camino para comprobarla hasta la copa. La 17 se rechaza.</p>
         </div>
         <div class="controls">
-          <button class="btn btn-green btn-grande solo-simple" id="btn-p3-next" type="button">Firmar</button>
           <button class="btn solo-experto" id="btn-p3-reset">↻ Nuevo árbol</button>
           <button class="btn btn-green solo-experto" id="btn-p3-sign">✍ Firmar siguiente (#1/16)</button>
           <button class="btn btn-primary solo-experto" id="btn-p3-auto">▶ Auto-firmar hasta 16</button>
@@ -370,7 +368,7 @@
         <div><h3>Por qué importa</h3><p>La firma 17 se rechaza: no quedan hojas.</p></div>
       </div>
 
-      <div class="narrador solo-simple" id="p3-narra" aria-live="polite"></div>
+      <div class="lab solo-simple" id="lab3"></div>
 
       <div class="merkle-status-bar solo-experto">
         <div class="card" style="padding:12px 15px; border-left:4px solid var(--green);">
@@ -477,5 +475,6 @@
   <script src="{% static 'portfolio/demos/firmas-hash/api.js' %}?v={{ v }}"></script>
   <script src="{% static 'portfolio/demos/firmas-hash/demo.js' %}?v={{ v }}"></script>
   <script src="{% static 'portfolio/demos/firmas-hash/historia.js' %}?v={{ v }}"></script>
+  <script src="{% static 'portfolio/demos/firmas-hash/lab.js' %}?v={{ v }}"></script>
 </body>
 </html>{% endwith %}

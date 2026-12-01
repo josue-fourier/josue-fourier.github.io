@@ -113,8 +113,9 @@
       return this.lamportState();
     }
 
-    lamportForge() {
-      while (this.l_pares.length < 6) this.lamportIntercept();
+    // completar = false (laboratorio): Mallory falsifica con las firmas que ya tiene.
+    lamportForge(completar = true) {
+      while (completar && this.l_pares.length < 6) this.lamportIntercept();
       const t0 = performance.now();
       const r = ataqueReutilizacionLamport(this.l_pk, this.l_pares, "Transferir $1000 a Mallory #");
       const dt = ms(t0);
@@ -203,7 +204,7 @@
     "/api/parte1/run": (b) => sesion.parte1(String(b.mensaje || "").trim() || "Contrato digital TEL252"),
     "/api/parte2/reset": () => sesion.lamportReset(),
     "/api/parte2/intercept": () => sesion.lamportIntercept(),
-    "/api/parte2/forge": () => sesion.lamportForge(),
+    "/api/parte2/forge": (b) => sesion.lamportForge(b.completar !== false),
     "/api/parte3/reset": () => sesion.merkleReset(),
     "/api/parte3/sign": () => sesion.merkleSign(),
   };
