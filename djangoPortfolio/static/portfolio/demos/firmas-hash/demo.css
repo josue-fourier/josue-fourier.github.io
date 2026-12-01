@@ -1044,11 +1044,9 @@ html { scroll-snap-type: y proximity; scroll-behavior: smooth; }
 /* 2. Candado que se rompe */
 .candado { width: 140px; color: var(--text); }
 .candado .grieta { stroke-dasharray: 90; stroke-dashoffset: 90; }
-.escena.activa .candado .arco { animation: abrir .6s 1.1s ease forwards; transform-origin: 90px 62px; }
 .escena.activa .candado .cuerpo { animation: temblar .5s .5s ease; }
 .escena.activa .candado .grieta { animation: grieta .5s .6s ease forwards; }
 .escena.activa .candado { animation: rojo .3s 1.1s forwards; }
-@keyframes abrir { to { transform: translateY(-14px) rotate(20deg); } }
 @keyframes temblar { 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
 @keyframes grieta { to { stroke-dashoffset: 0; } }
 @keyframes rojo { to { color: var(--red); } }
@@ -1110,6 +1108,19 @@ html { scroll-snap-type: y proximity; scroll-behavior: smooth; }
 .barras .nota { font-size: 13px; color: var(--text-muted); }
 
 @keyframes flotar { 50% { transform: translateY(6px); } }
+
+/* Saltar a la demo y puntos de avance */
+.saltar { position: fixed; top: 46px; right: 20px; z-index: 40; font-size: 13.5px; font-weight: 700; color: var(--blue-dark); background: var(--bg-card); border: 1px solid var(--border); border-radius: 999px; padding: 6px 14px; text-decoration: none; box-shadow: var(--shadow-sm); }
+.avance { position: fixed; right: 18px; top: 50%; transform: translateY(-50%); z-index: 40; display: grid; gap: 8px; }
+.avance i { width: 8px; height: 8px; border-radius: 50%; background: var(--border-strong); transition: transform .2s, background .2s; }
+.avance i.on { background: var(--blue); transform: scale(1.5); }
+body.en-demo .saltar, body.en-demo .avance { opacity: 0; pointer-events: none; }
+.saltar, .avance { transition: opacity .3s; }
+
+/* Detalle técnico plegado en las tarjetas */
+.tecnico { margin-top: 10px; font-size: 12.5px; color: var(--text-muted); }
+.tecnico summary { cursor: pointer; font-weight: 700; color: var(--blue-dark); }
+.tecnico ul { margin: 6px 0 0 16px; font-family: var(--mono); font-size: 11.5px; overflow-wrap: anywhere; }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .escena *, .escena .texto, .escena .visual { animation-duration: .01s !important; animation-delay: 0s !important; transition: none !important; }
@@ -1132,6 +1143,10 @@ html { scroll-snap-type: y proximity; scroll-behavior: smooth; }
   .sellos { grid-template-columns: repeat(8, 30px); gap: 6px; }
   .sello { width: 30px; height: 30px; }
   .fila-hash code { font-size: 12px; }
+  .tree-scroll { overflow-x: auto; }
+  .tree-scroll .tree-svg { min-width: 760px; }
+  .avance { right: 8px; }
+  .saltar { top: 44px; right: 12px; }
   /* Que ninguna tarjeta empuje el ancho de la página; los hashes largos se cortan. */
   .card, .p2-layout > *, .p3-bottom > * { min-width: 0; }
   .card { overflow-x: hidden; overflow-wrap: anywhere; }

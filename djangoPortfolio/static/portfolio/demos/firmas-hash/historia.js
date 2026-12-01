@@ -32,6 +32,24 @@
 
   // Activa la animación de cada escena al entrar en pantalla (una sola vez).
   const escenas = document.querySelectorAll(".escena");
+
+  // Avance tipo reels: un punto por escena; se oculta al llegar a la demo.
+  const avance = $(".avance");
+  const puntos = Array.from(escenas, () => avance.appendChild(document.createElement("i")));
+  if ("IntersectionObserver" in self) {
+    const vista = new IntersectionObserver((entradas) => {
+      entradas.forEach((e) => {
+        if (!e.isIntersecting) return;
+        const k = Array.prototype.indexOf.call(escenas, e.target);
+        puntos.forEach((p, j) => p.classList.toggle("on", j === k));
+      });
+    }, { threshold: 0.6 });
+    escenas.forEach((e) => vista.observe(e));
+  }
+  const cinta = $(".ppt-ribbon");
+  const enDemo = () => document.body.classList.toggle("en-demo", cinta.getBoundingClientRect().top < innerHeight / 2);
+  addEventListener("scroll", enDemo, { passive: true });
+  enDemo();
   if ("IntersectionObserver" in self) {
     const obs = new IntersectionObserver((entradas) => {
       entradas.forEach((e) => {

@@ -74,48 +74,39 @@
           const p = e.pruebas || {};
           const passedCount = [p.valida, p.alterado_rechazado, p.otra_clave_rechazada].filter(Boolean).length;
           const allOk = passedCount === 3;
-          const pkSub = e.w
-            ? `<span class="metric-sub">(${fmtNum(e.l * 32)} B sin comp.)</span>`
-            : e.id === "merkle"
-              ? `<span class="metric-sub">(Raíz global)</span>`
-              : "";
-          const skRow = e.id === "lamport"
-            ? `<div class="metric-row"><span>|SK|</span><strong>${fmtNum(e.sk_size)} B</strong></div>`
-            : "";
-          const thirdLabel = e.id === "merkle" ? "Otro árbol" : "Otra clave";
+          const etiqueta = { lamport: "1 solo uso", wots_4: "Escalera corta", wots_16: "Equilibrio", wots_256: "Escalera larga", merkle: "16 firmas, 1 llave" }[e.id] || e.etiqueta;
+          const otra = e.id === "merkle" ? "Firma de otro árbol" : "Llave equivocada";
+          const prueba = (ok, txt, res) => `
+              <div class="test-pill ${ok ? "test-pass" : "test-fail"}">
+                <span>${ok ? "✓" : "✕"} ${txt}</span><span class="ok-tag">${ok ? res : "¡falló!"}</span>
+              </div>`;
+          const tecnico = [
+            e.id === "lamport" ? `Llave privada (SK): ${fmtNum(e.sk_size)} B` : "",
+            e.w ? `Llave pública sin comprimir: ${fmtNum(e.l * 32)} B` : "",
+            escapeHtml(e.detalle),
+            `PK: ${e.pk_preview}…`,
+            `Tiempo en tu navegador: ${e.tiempo_ms} ms`,
+          ].filter(Boolean).map((t) => `<li>${t}</li>`).join("");
 
           return `
           <article class="scheme-card ${cardClasses[e.id] || ""}">
             <div>
               <div style="display:flex; align-items:center; justify-content:space-between; gap:6px;">
-                <span class="scheme-tag">${escapeHtml(e.etiqueta)}</span>
-                <span class="pass-summary-badge ${allOk ? "" : "fail"}">${allOk ? "✓ 3/3 [OK]" : `${passedCount}/3 [FALLO]`}</span>
+                <span class="scheme-tag">${escapeHtml(etiqueta)}</span>
+                <span class="pass-summary-badge ${allOk ? "" : "fail"}">${allOk ? "✓ 3 de 3" : `${passedCount} de 3`}</span>
               </div>
               <h3 style="margin-top:6px;">${escapeHtml(e.nombre)}</h3>
             </div>
             <div>
-              <div class="metric-row"><span>|Firma|</span><strong style="color:var(--blue-dark);">${fmtNum(e.sig_size)} B</strong></div>
-              <div class="metric-row"><span>|PK|</span><strong>${fmtNum(e.pk_size)} B${pkSub}</strong></div>
-              ${skRow}
-              <div class="scheme-detail">${escapeHtml(e.detalle)}</div>
+              <div class="metric-row"><span>Firma</span><strong style="color:var(--blue-dark);">${fmtNum(e.sig_size)} B</strong></div>
+              <div class="metric-row"><span>Llave pública</span><strong>${fmtNum(e.pk_size)} B</strong></div>
             </div>
             <div class="tests-list">
-              <div class="test-pill ${p.valida ? "test-pass" : "test-fail"}">
-                <span>${p.valida ? "✓" : "✕"} 1) Firma válida</span>
-                <span class="ok-tag">${p.valida ? "ACEPTADA [OK]" : "RECHAZADA [ERR]"}</span>
-              </div>
-              <div class="test-pill ${p.alterado_rechazado ? "test-pass" : "test-fail"}">
-                <span>${p.alterado_rechazado ? "✓" : "✕"} 2) Msg alterado</span>
-                <span class="ok-tag">${p.alterado_rechazado ? "RECHAZADA [OK]" : "ACEPTADA [ERR]"}</span>
-              </div>
-              <div class="test-pill ${p.otra_clave_rechazada ? "test-pass" : "test-fail"}">
-                <span>${p.otra_clave_rechazada ? "✓" : "✕"} 3) ${thirdLabel}</span>
-                <span class="ok-tag">${p.otra_clave_rechazada ? "RECHAZADA [OK]" : "ACEPTADA [ERR]"}</span>
-              </div>
+              ${prueba(p.valida, "Firma correcta", "aceptada")}
+              ${prueba(p.alterado_rechazado, "Mensaje cambiado", "rechazado")}
+              ${prueba(p.otra_clave_rechazada, otra, "rechazada")}
             </div>
-            <div class="scheme-foot">
-              PK: ${e.pk_preview}… · ${e.tiempo_ms} ms
-            </div>
+            <details class="tecnico"><summary>Detalle técnico</summary><ul>${tecnico}</ul></details>
           </article>
         `;
         })
