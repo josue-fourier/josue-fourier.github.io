@@ -640,22 +640,30 @@
     }
 
     // ---------------- CODE DRAWER ----------------
+    // Resaltado de Python por partes: comentario, texto entre comillas, palabra clave o número.
+    // Cada parte se escapa por separado, así ni las entidades HTML ni el '#' dentro de un texto lo rompen.
+    const TOKEN_PY = /(#.*$)|([rbf]?"(?:[^"\\]|\\.)*"|[rbf]?'(?:[^'\\]|\\.)*')|\b(def|class|return|for|in|if|else|elif|not|and|or|raise|try|except|from|import|as|None|True|False|while|with|is|lambda)\b|\b(\d+)\b/g;
     function highlightPy(code, startLine) {
-      const kwRe = /\b(def|class|return|for|in|if|else|elif|not|and|or|raise|try|except|from|import|as|None|True|False)\b/g;
       return code
         .split("\n")
         .map((line, idx) => {
-          let s = escapeHtml(line);
-          const commentIdx = s.indexOf("#");
-          let mainPart = commentIdx >= 0 ? s.slice(0, commentIdx) : s;
-          const commentPart = commentIdx >= 0 ? `<span class="cmt">${s.slice(commentIdx)}</span>` : "";
-          mainPart = mainPart
-            .replace(/(".*?"|'.*?')/g, '<span class="str">$1</span>')
-            .replace(kwRe, '<span class="kw">$1</span>')
-            .replace(/\b(\d+)\b/g, '<span class="num">$1</span>');
-          return `<span class="ln">${startLine + idx}</span>${mainPart}${commentPart}`;
+          let out = "", last = 0;
+          for (const m of line.matchAll(TOKEN_PY)) {
+            const clase = m[1] ? "cmt" : m[2] ? "str" : m[3] ? "kw" : "num";
+            out += escapeHtml(line.slice(last, m.index)) + `<span class="${clase}">${escapeHtml(m[0])}</span>`;
+            last = m.index + m[0].length;
+          }
+          return `<span class="ln">${startLine + idx}</span>${out}${escapeHtml(line.slice(last))}`;
         })
         .join("\n");
+    }
+
+    async function copiarTexto(texto) {
+      try { await navigator.clipboard.writeText(texto); return true; } catch (e) {
+        const t = document.createElement("textarea"); // respaldo sin HTTPS o sin permiso
+        t.value = texto; document.body.appendChild(t); t.select();
+        const ok = document.execCommand("copy"); t.remove(); return ok;
+      }
     }
 
     async function renderCodeDrawer() {
@@ -673,17 +681,26 @@
       document.getElementById("drawer-subtitle").textContent = mapTitle;
       const snippets = state.sourceCache[mapKey] || [];
       document.getElementById("drawer-body").innerHTML = snippets
-        .map((sn) => `
+        .map((sn, i) => `
           <div class="code-block">
             <div class="code-block-head">
-              <span>${escapeHtml(sn.archivo)}</span>
-              <span>líneas ${sn.inicio}–${sn.fin}</span>
+              <span>${escapeHtml(sn.archivo)} · líneas ${sn.inicio}–${sn.fin}</span>
+              <button type="button" class="copiar" data-i="${i}">Copiar</button>
             </div>
             <pre class="code-pre">${highlightPy(sn.codigo, sn.inicio)}</pre>
           </div>
         `)
         .join("");
     }
+
+    document.getElementById("drawer-body").addEventListener("click", async (e) => {
+      const b = e.target.closest(".copiar");
+      if (!b) return;
+      const mapKey = { p1: "parte1", p2: "parte2", p3: "parte3" }[state.activeTab];
+      const ok = await copiarTexto(state.sourceCache[mapKey][Number(b.dataset.i)].codigo);
+      b.textContent = ok ? "✓ Copiado" : "No se pudo copiar";
+      setTimeout(() => { b.textContent = "Copiar"; }, 1600);
+    });
 
     function toggleDrawer(forceOpen) {
       const drawer = document.getElementById("code-drawer");

@@ -964,6 +964,7 @@ body {
   gap: 16px;
 }
 .code-block {
+  flex: none; /* sin esto, la columna de altura fija aplasta los bloques y corta el código */
   background: var(--bg);
   border: 1px solid var(--border);
   border-radius: 10px;
@@ -995,6 +996,11 @@ body {
   user-select: none;
 }
 .kw { color: #2B4C7E; font-weight: 700; }
+.num { color: #9E3337; }
+.code-pre { white-space: pre; font-variant-ligatures: none; }
+.copiar { border: 1px solid #C7D7EE; background: #fff; color: var(--blue-dark); font: 700 12px var(--sans); border-radius: 6px; padding: 3px 10px; cursor: pointer; }
+.copiar:hover { background: var(--blue); color: #fff; }
+.code-block-head { align-items: center; gap: 10px; }
 .str { color: #2E7D5B; }
 .cmt { color: #64748B; font-style: italic; }
 .num { color: #B45309; font-weight: 600; }
@@ -1040,6 +1046,22 @@ html { scroll-snap-type: y proximity; scroll-behavior: smooth; }
 .timbre { position: absolute; right: -18px; bottom: -22px; padding: 8px 14px; border: 3px solid var(--green); color: var(--green); border-radius: 10px; font-weight: 800; background: var(--bg-card); transform: rotate(-8deg) scale(2.4); opacity: 0; }
 .escena.activa .timbre { animation: timbrar .5s .8s cubic-bezier(.2,1.6,.4,1) forwards; }
 @keyframes timbrar { to { transform: rotate(-8deg) scale(1); opacity: 1; } }
+/* Escena 1: la transferencia a Ana se convierte en una a Mallory y la firma sigue «válida» */
+.carta-banco { padding: 20px 26px 34px; min-width: min(360px, 86vw); }
+.banco-cab { font-family: var(--sans); font-size: 13px; color: var(--text-muted); margin-bottom: 10px; }
+.dest { display: inline-grid; }
+.dest > * { grid-area: 1 / 1; }
+.mallory { color: var(--red); opacity: 0; clip-path: inset(0 100% 0 0); }
+.alerta-falsa { position: absolute; left: 18px; bottom: -16px; padding: 5px 12px; border-radius: 999px; background: var(--red); color: #fff; font: 800 13px var(--sans); opacity: 0; transform: translateY(6px); }
+.escena.activa .carta-banco { animation: temblar .45s 2.1s; }
+.escena.activa .ana { animation: tachar .8s 1.7s forwards; }
+.escena.activa .mallory { animation: escribir .7s 2.4s steps(7) forwards; }
+.escena.activa .alerta-falsa { animation: alertar .4s 3.3s forwards; }
+@keyframes tachar { 40% { text-decoration: line-through 3px var(--red); opacity: 1; } to { text-decoration: line-through 3px var(--red); opacity: 0; } }
+@keyframes escribir { to { opacity: 1; clip-path: inset(0 0 0 0); } }
+@keyframes alertar { to { opacity: 1; transform: none; } }
+.vence { font: 800 15px var(--mono); color: var(--red); border: 2px solid var(--red); border-radius: 8px; padding: 4px 10px; opacity: 0; }
+.escena.activa .vence { animation: aparecer .4s 1.3s forwards; }
 
 /* 2. Candado que se rompe */
 .candado { width: 140px; color: var(--text); }

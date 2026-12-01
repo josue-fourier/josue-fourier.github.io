@@ -1,4 +1,4 @@
-{% load static %}{% load i18n %}{% get_current_language as CURRENT_LANG %}{% with v="10" %}<!DOCTYPE html>
+{% load static %}{% load i18n %}{% get_current_language as CURRENT_LANG %}{% with v="11" %}<!DOCTYPE html>
 <html lang="es">
 <head>
   <meta charset="UTF-8">
@@ -29,12 +29,17 @@
   <div class="historia">
     <section class="escena">
       <div class="visual">
-        <div class="carta"><span class="carta-txt">Transferir $1 000 a Ana</span><span class="timbre">✓ Firmado</span></div>
+        <div class="carta carta-banco">
+          <div class="banco-cab">🏦 Tu banco · ahora</div>
+          <div class="carta-txt">Transferir $1 000 a <span class="dest"><span class="ana">Ana</span><b class="mallory">Mallory</b></span></div>
+          <span class="timbre">✓ Firma válida</span>
+          <span class="alerta-falsa">⚠ Firma falsificada</span>
+        </div>
       </div>
       <div class="texto">
-        <p class="kicker">Proyecto TEL252 · UTFSM · 2026</p>
-        <h2>Cada transferencia de tu banco va firmada.</h2>
-        <p>Una firma digital prueba quién envió el mensaje y que nadie lo cambió.</p>
+        <p class="kicker">Proyecto TEL252 · UTFSM · Equipo Hashquantum</p>
+        <h2>¿Y si alguien pudiera falsificar la firma de tu banco?</h2>
+        <p>Con un computador cuántico, se podría. Nuestro proyecto mide cuánto cuesta una firma que lo impida.</p>
         <p class="pista">Desliza hacia abajo ↓</p>
       </div>
     </section>
@@ -46,10 +51,11 @@
           <rect class="cuerpo" x="15" y="60" width="90" height="70" rx="12" fill="currentColor"/>
           <path class="grieta" d="M62 62 L52 86 L68 98 L56 130" fill="none" stroke="#fff" stroke-width="4"/>
         </svg>
+        <span class="vence">vence en 2035</span>
       </div>
       <div class="texto">
-        <h2>Un computador cuántico podría falsificarlas.</h2>
-        <p>Por eso el NIST dejará de permitir las firmas actuales (RSA y ECDSA) después de <strong>2035</strong>.</p>
+        <h2>Las firmas de hoy tienen fecha de vencimiento.</h2>
+        <p>Bancos, actualizaciones y sitios seguros usan RSA o ECDSA. Un computador cuántico las rompería, por eso el NIST las prohibirá después de <strong>2035</strong>.</p>
       </div>
     </section>
 
