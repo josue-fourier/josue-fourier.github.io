@@ -231,6 +231,16 @@ def project_detail(request, project_id):
 # ---------------------------------------------------------
 
 
+DEMO_FIRMAS_HASH_PATH = "/demos/firmas-hash"
+
+
+def demo_firmas_hash(request):
+    """Demo interactiva del proyecto TEL252; corre entera en el navegador (static/portfolio/demos/firmas-hash)."""
+    # La ficha del proyecto es la que enlaza a esta demo en su campo `link`.
+    ficha = Project.objects.filter(link__contains=DEMO_FIRMAS_HASH_PATH).first()
+    return render(request, "portfolio/demo_firmas_hash.html", {"ficha": ficha})
+
+
 def health_check(request):
     """Health check route returning HTTP 200 OK."""
     return JsonResponse({"status": "healthy"})

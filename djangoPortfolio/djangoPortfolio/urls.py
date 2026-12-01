@@ -58,4 +58,6 @@ urlpatterns += i18n_patterns(
     path("", portfolio_views.RootPage.as_view(), name="root"),
     path("project/<int:project_id>/", portfolio_views.project_detail, name="project_detail"),
     path("project/<int:project_id>", portfolio_views.project_detail, name="project_detail_no_slash"),
+    path("demos/firmas-hash/", portfolio_views.demo_firmas_hash, name="demo_firmas_hash"),
+    path("demos/firmas-hash", portfolio_views.demo_firmas_hash, name="demo_firmas_hash_no_slash"),
 )

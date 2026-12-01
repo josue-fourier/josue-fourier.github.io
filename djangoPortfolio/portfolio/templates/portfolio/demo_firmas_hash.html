@@ -1,0 +1,301 @@
+{% load static %}{% load i18n %}{% get_current_language as CURRENT_LANG %}{% with v="1" %}<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Demo: firmas basadas en hash · Josué Leiva</title>
+  <meta name="description" content="Demo interactiva del proyecto TEL252 (UTFSM): Lamport, WOTS y árbol de Merkle con SHA-256, y un ataque por reutilización de clave. Corre en el navegador.">
+  <link rel="canonical" href="{{ request.scheme }}://{{ request.get_host }}{{ request.path }}">
+  <link rel="icon" type="image/svg+xml" href="{% static 'portfolio/icons/favicon.svg' %}">
+  <link rel="icon" sizes="any" href="{% static 'portfolio/icons/favicon.ico' %}">
+  <link rel="stylesheet" href="{% static 'portfolio/css/fonts.css' %}">
+  <link rel="stylesheet" href="{% static 'portfolio/demos/firmas-hash/demo.css' %}?v={{ v }}">
+  <script defer src="https://analytics.proyectosos.cl/script.js" data-website-id="31434b15-eee1-4168-8f9f-bd302c62124a" data-domains="josnic.cl,www.josnic.cl"></script>
+</head>
+<body data-fuente="{% static 'portfolio/demos/firmas-hash/fuente.json' %}?v={{ v }}">
+  <nav class="portfolio-bar">
+    {% if ficha %}<a href="{% url 'project_detail' ficha.id %}">&larr; Volver al proyecto</a>{% else %}<a href="{% url 'root' %}">&larr; Josué Leiva · portafolio</a>{% endif %}
+    <span>Proyecto TEL252 · UTFSM · 2026</span>
+  </nav>
+  <div class="ppt-ribbon"></div>
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon">H#</div>
+      <div>
+        <h1>Firmas Digitales Basadas en Hash · TEL252</h1>
+        <div class="sub">Equipo Hashquantum (Grupo 12) · SHA-256 · corre en tu navegador</div>
+      </div>
+    </div>
+
+    <nav class="tabs" role="tablist">
+      <button class="tab-btn active" data-tab="p1"><span class="kbd">01</span> Validación</button>
+      <button class="tab-btn" data-tab="p2"><span class="kbd">02</span> Ataque Lamport</button>
+      <button class="tab-btn" data-tab="p3"><span class="kbd">03</span> Árbol de Merkle</button>
+    </nav>
+
+    <div class="top-actions">
+      <span class="pill-pure">JavaScript · sin servidor</span>
+      <button class="btn" id="btn-code" title="Ver código real ejecutado (Tecla C)">&lt;/&gt; Código</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- ==================== PARTE 1 ==================== -->
+    <section id="view-p1" class="view active">
+      <div class="section-head">
+        <div class="section-title">
+          <h2>
+            <span class="section-badge" style="background:var(--blue-soft); color:var(--blue-dark);">01</span>
+            Validación de Esquemas y Compromiso de Tamaño
+          </h2>
+          <p>Lamport, WOTS (w = 4, 16, 256) y Árbol de Merkle (h = 4, w = 16) evaluados con 3 pruebas de seguridad en vivo.</p>
+        </div>
+        <div class="controls">
+          <div class="msg-input-wrap">
+            <span>msg:</span>
+            <input id="p1-msg-input" type="text" value="Contrato digital TEL252" />
+          </div>
+          <button class="btn btn-primary" id="btn-p1-run">▶ Ejecutar validación</button>
+        </div>
+      </div>
+
+      <div class="avalanche-grid">
+        <div class="hash-box">
+          <div class="lbl">Mensaje original · SHA-256</div>
+          <div class="msg-txt" id="p1-orig-msg">"Contrato digital TEL252"</div>
+          <div class="hash-val" id="p1-orig-hash">Presiona "Ejecutar validación" para calcular hashes y firmas reales...</div>
+        </div>
+        <div class="hash-box alt">
+          <div class="lbl">Mensaje alterado · Efecto avalancha en SHA-256</div>
+          <div class="msg-txt" id="p1-alt-msg">"Contrato digital TEL252<span class="diff-hl"> (alterado)</span>"</div>
+          <div class="hash-val" id="p1-alt-hash">—</div>
+        </div>
+      </div>
+
+      <div class="schemes-grid" id="p1-schemes-grid"></div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>Comparativa de Tamaño de Firma (bytes) — Compromiso del parámetro w en WOTS</span>
+          <span class="mono" style="color:var(--blue-dark); font-size:12px;">Menor tamaño de firma ⇄ Cadenas más largas</span>
+        </div>
+        <svg id="p1-chart-svg" viewBox="0 0 1100 205" style="width:100%; height:auto; display:block;"></svg>
+      </div>
+    </section>
+
+    <!-- ==================== PARTE 2 ==================== -->
+    <section id="view-p2" class="view">
+      <div class="section-head">
+        <div class="section-title">
+          <h2>
+            <span class="section-badge" style="background:var(--red-soft); color:var(--red-dark);">02</span>
+            Ataque por Reutilización de Clave en Lamport (k = 6 firmas)
+          </h2>
+          <p>Observa cómo los 256 bits fijos colapsan exponencialmente (256 / 2<sup>k-1</sup>) hasta permitir una falsificación real sin SK.</p>
+        </div>
+        <div class="controls">
+          <button class="btn" id="btn-p2-reset">↻ Nueva víctima</button>
+          <button class="btn btn-amber" id="btn-p2-step">+ Interceptar firma (k+1)</button>
+          <button class="btn btn-danger" id="btn-p2-auto">⚡ Ejecutar ataque completo</button>
+        </div>
+      </div>
+
+      <div class="p2-layout">
+        <div class="card">
+          <div class="card-title">
+            <span>Matriz de los 256 pares de secretos de Lamport (16 × 16 bits)</span>
+            <span class="mono" id="p2-pk-lbl" style="font-size:11.5px; color:var(--text-muted);">PK: —</span>
+          </div>
+
+          <div class="matrix-legend">
+            <span class="leg-item"><i class="leg-dot" style="background:#FFFFFF; border:1px solid #CBD5E1;"></i> Sin revelar</span>
+            <span class="leg-item"><i class="leg-dot" style="background:var(--amber-soft); border:1px solid #D97706;"></i> Fijo en 0 (1/2)</span>
+            <span class="leg-item"><i class="leg-dot" style="background:var(--blue-soft); border:1px solid #4C72B0;"></i> Fijo en 1 (1/2)</span>
+            <span class="leg-item"><i class="leg-dot" style="background:var(--red-soft); border:1px solid #C44E52;"></i> Comprometido (0 y 1 expuestos)</span>
+          </div>
+
+          <div class="bit-matrix" id="p2-matrix"></div>
+
+          <div class="kpi-strip">
+            <div class="kpi">
+              <div class="k-lbl">Secretos revelados</div>
+              <div class="k-val" id="p2-kpi-sec" style="color:var(--blue-dark);">0 / 512</div>
+              <div class="k-sub" id="p2-kpi-sec-pct">0.0 % de SK expuesta</div>
+            </div>
+            <div class="kpi">
+              <div class="k-lbl">Bits aún fijos</div>
+              <div class="k-val" id="p2-kpi-fijos" style="color:var(--amber-dark);">256</div>
+              <div class="k-sub" id="p2-kpi-fijos-esp">Restricción restante</div>
+            </div>
+            <div class="kpi">
+              <div class="k-lbl">Bits comprometidos</div>
+              <div class="k-val" id="p2-kpi-comp" style="color:var(--red);">0 / 256</div>
+              <div class="k-sub">Libres para falsificar</div>
+            </div>
+          </div>
+        </div>
+
+        <div style="display:flex; flex-direction:column; gap:14px;">
+          <div class="card">
+            <div class="card-title">
+              <span>Mensajes legítimos interceptados por Mallory</span>
+              <span class="mono" id="p2-k-badge" style="color:var(--red-dark);">k = 0 / 6</span>
+            </div>
+            <div class="msg-chips" id="p2-msg-chips"></div>
+
+            <svg id="p2-decay-svg" viewBox="0 0 520 148" style="width:100%; height:auto; display:block; margin-top:6px;"></svg>
+
+            <table class="mini-table">
+              <thead>
+                <tr>
+                  <th>k</th>
+                  <th>Esperados (256/2<sup>k-1</sup>)</th>
+                  <th>Observados</th>
+                  <th>Secretos / 512</th>
+                </tr>
+              </thead>
+              <tbody id="p2-hist-body">
+                <tr><td colspan="4" style="color:var(--text-muted); padding:14px;">Intercepta firmas o ejecuta el ataque completo...</td></tr>
+              </tbody>
+            </table>
+
+            <div class="forgery-banner" id="p2-forgery-banner">
+              <div class="forgery-badge">✓ VERIFICADA CON PK VÍCTIMA — FALSIFICACIÓN ACEPTADA</div>
+              <div class="forgery-msg" id="p2-forged-msg"></div>
+              <div class="mono" style="font-size:12.5px; color:var(--text-dim); display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-top:8px;">
+                <div>Intentos reales: <strong style="color:var(--text);" id="p2-forged-tries"></strong></div>
+                <div>Esperados (~2^fijos): <strong style="color:var(--text);" id="p2-forged-exp"></strong></div>
+                <div>Firma falsificada: <strong style="color:var(--text);" id="p2-forged-size"></strong></div>
+                <div>Tiempo búsqueda: <strong style="color:var(--text);" id="p2-forged-ms"></strong></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PARTE 3 ==================== -->
+    <section id="view-p3" class="view">
+      <div class="section-head">
+        <div class="section-title">
+          <h2>
+            <span class="section-badge" style="background:var(--green-soft); color:var(--green-dark);">03</span>
+            Estado en Árbol de Merkle (h = 4, w = 16 · 16 Hojas WOTS)
+          </h2>
+          <p>Visualización real de los 31 nodos SHA-256, la ruta de autenticación (Auth Path) y el bloqueo por agotamiento en la firma #17.</p>
+        </div>
+        <div class="controls">
+          <button class="btn" id="btn-p3-reset">↻ Nuevo árbol</button>
+          <button class="btn btn-green" id="btn-p3-sign">✍ Firmar siguiente (#1/16)</button>
+          <button class="btn btn-primary" id="btn-p3-auto">▶ Auto-firmar hasta 16</button>
+          <button class="btn btn-danger" id="btn-p3-illegal" style="display:none;">⛔ Intentar firma #17 (Ilegal)</button>
+        </div>
+      </div>
+
+      <div class="merkle-status-bar">
+        <div class="card" style="padding:12px 15px; border-left:4px solid var(--green);">
+          <div style="font-size:11.5px; color:var(--text-muted); text-transform:uppercase; font-weight:800;">Clave Pública Global (Raíz · 32 B)</div>
+          <div class="mono" id="p3-root-hex" style="font-size:12.8px; color:var(--green-dark); font-weight:700; margin-top:4px; word-break:break-all;">—</div>
+        </div>
+        <div class="card" style="padding:12px 15px; border-left:4px solid var(--blue);">
+          <div style="display:flex; justify-content:space-between; font-size:11.5px; color:var(--text-muted); text-transform:uppercase; font-weight:800;">
+            <span>Contador de estado (next_index)</span>
+            <span class="mono" id="p3-counter-lbl" style="color:var(--blue-dark);">0 / 16</span>
+          </div>
+          <div class="progress-segments" id="p3-segments"></div>
+        </div>
+        <div class="card" style="padding:12px 15px;">
+          <div style="font-size:11.5px; color:var(--text-muted); text-transform:uppercase; font-weight:800;">Hoja inspeccionada</div>
+          <div class="mono" id="p3-active-summary" style="font-size:12.5px; color:var(--text); margin-top:4px;">Haz clic en "Firmar siguiente" para emitir la Transacción #1</div>
+        </div>
+      </div>
+
+      <div class="tree-stage" id="p3-tree-stage">
+        <div class="tree-legend">
+          <div style="display:flex; flex-wrap:wrap; gap:14px;">
+            <span class="leg-item"><i class="leg-dot" style="background:#FFFFFF; border:1.5px solid #2E7D5B;"></i> Hoja disponible</span>
+            <span class="leg-item"><i class="leg-dot" style="background:var(--blue-soft); border:1.5px solid #2B4C7E;"></i> Hoja firmando (idx)</span>
+            <span class="leg-item"><i class="leg-dot" style="background:var(--amber-soft); border:1.5px solid #D97706;"></i> Auth Path (4 hermanos)</span>
+            <span class="leg-item"><i class="leg-dot" style="background:var(--green-soft); border:1.5px solid #2E7D5B;"></i> Camino reconstruido → Raíz</span>
+            <span class="leg-item"><i class="leg-dot" style="background:#F1F5F9; border:1px solid #94A3B8;"></i> Hoja consumida</span>
+          </div>
+          <span class="mono" style="font-size:11.5px; color:var(--text-muted);">Tip: haz clic en cualquier hoja firmada para inspeccionar su Auth Path</span>
+        </div>
+
+        <svg id="p3-tree-svg" class="tree-svg" viewBox="0 0 1120 420"></svg>
+
+        <div class="blocked-banner" id="p3-blocked-banner">
+          <div>
+            <strong>⛔ FIRMA #17 BLOQUEADA POR CONTROL DE ESTADO:</strong>
+            <span id="p3-blocked-msg"></span>
+          </div>
+          <span style="background:var(--red); color:#FFFFFF; padding:4px 10px; border-radius:6px; font-weight:800; font-size:12px;">ValueError capturado [OK]</span>
+        </div>
+      </div>
+
+      <div class="p3-bottom">
+        <div class="card">
+          <div class="card-title">
+            <span>Anatomía de la firma Merkle (2 308 B) y verificación hacia la raíz</span>
+            <span class="mono" id="p3-verif-badge" style="color:var(--green); font-size:12px;">—</span>
+          </div>
+
+          <div class="anatomy-bar">
+            <div class="anat-seg" style="width:7%; background:#2B4C7E; color:#FFFFFF;" title="Índice (4 B)">4 B</div>
+            <div class="anat-seg" style="width:65%; background:#4C72B0; color:#FFFFFF;" title="Firma WOTS (67 × 32 B = 2 144 B)">Firma WOTS · 2 144 B (67 cadenas)</div>
+            <div class="anat-seg" style="width:11%; background:#7C69A8; color:#FFFFFF;" title="PK WOTS (32 B)">PK 32 B</div>
+            <div class="anat-seg" style="width:17%; background:#D97706; color:#FFFFFF;" title="Auth Path (4 × 32 B = 128 B)">AuthPath 128 B</div>
+          </div>
+
+          <div style="font-size:12.5px; color:var(--text-dim);">Pasos de reconstrucción SHA-256 desde <span class="mono" style="color:var(--blue-dark); font-weight:700;">H(PK_WOTS)</span> hasta <span class="mono" style="color:var(--green-dark); font-weight:700;">Raíz</span>:</div>
+          <div class="auth-steps-grid" id="p3-auth-steps">
+            <div class="auth-step" style="grid-column:1/-1; border-color:var(--border); background:var(--bg); color:var(--text-muted); text-align:center;">
+              Emite una firma para visualizar los 4 nodos hermanos de autenticación reales.
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <span>Registro de transacciones firmadas</span>
+            <span class="mono" id="p3-log-count" style="color:var(--text-dim);">0 emitidas</span>
+          </div>
+          <div class="sig-log" id="p3-sig-log">
+            <div style="color:var(--text-muted); font-family:var(--mono); font-size:12px; padding:12px; text-align:center;">
+              Aún no se han emitido firmas con este árbol.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== CODE DRAWER ==================== -->
+  <div class="drawer-backdrop" id="drawer-backdrop"></div>
+  <aside class="code-drawer" id="code-drawer">
+    <div class="drawer-head">
+      <div>
+        <strong style="font-size:15.5px; color:var(--text);">Código Python original (la demo corre su traducción a JavaScript, verificada byte a byte)</strong>
+        <div class="mono" id="drawer-subtitle" style="font-size:11.5px; color:var(--text-muted);">Implementación propia desde cero</div>
+      </div>
+      <button class="btn" id="btn-drawer-close" style="padding:6px 12px;">✕ Cerrar</button>
+    </div>
+    <div class="drawer-body" id="drawer-body"></div>
+  </aside>
+
+
+  <footer class="creditos">
+    <p><strong>Proyecto TEL252 Criptografía y Seguridad de la Información</strong> (UTFSM, 2026), profesora Berioska Contreras.
+      Equipo Hashquantum (grupo 12): <strong>Josué Leiva</strong> (árbol de Merkle, mediciones y gráficos),
+      <strong>Sebastián Moya</strong> (marco teórico y diapositivas), <strong>Cristian Pizarro</strong> (informe y coordinación)
+      y <strong>Bastián Reyes</strong> (Lamport, WOTS, el ataque y esta demo interactiva).</p>
+    <p>Esta versión corre en tu navegador: es una traducción a JavaScript del código Python original, comprobada byte a byte con vectores de prueba.
+      Código: <a href="https://github.com/josue-fourier/Tareas-TEL252-Crypto-2026-2/tree/main/Proyecto/codigo" rel="noopener">github.com/josue-fourier/Tareas-TEL252-Crypto-2026-2</a>.</p>
+  </footer>
+
+  <script src="{% static 'portfolio/demos/firmas-hash/hashsig.js' %}?v={{ v }}"></script>
+  <script src="{% static 'portfolio/demos/firmas-hash/api.js' %}?v={{ v }}"></script>
+  <script src="{% static 'portfolio/demos/firmas-hash/demo.js' %}?v={{ v }}"></script>
+</body>
+</html>{% endwith %}

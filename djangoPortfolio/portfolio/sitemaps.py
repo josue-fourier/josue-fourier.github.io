@@ -7,10 +7,10 @@ class StaticViewSitemap(Sitemap):
     changefreq = 'daily'
 
     def items(self):
-        return ['root']
+        return ['root', 'demo_firmas_hash']
 
     def location(self, item):
-        return reverse('root')
+        return reverse(item)
 
 class ProjectSitemap(Sitemap):
     priority = 0.8

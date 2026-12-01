@@ -1037,5 +1037,18 @@ class RunTaskCommandTests(TestCase):
         self.assertIn("task ID: task-123", out.getvalue())
 
 
+class DemoFirmasHashTests(TestCase):
+    def test_demo_renders_with_credits_and_scripts(self):
+        res = self.client.get("/es/demos/firmas-hash/")
+        self.assertEqual(res.status_code, 200)
+        for texto in ("Bastián Reyes", "Sebastián Moya", "Cristian Pizarro", "Josué Leiva", "hashsig.js", "fuente.json"):
+            self.assertContains(res, texto)
 
+    def test_demo_links_back_to_its_project(self):
+        sin_ficha = self.client.get("/es/demos/firmas-hash/")
+        self.assertNotContains(sin_ficha, "Volver al proyecto")
+        p = Project.objects.create(name="Firmas", description="d", status="academic",
+                                   link="https://josnic.cl/es/demos/firmas-hash/")
+        res = self.client.get("/es/demos/firmas-hash/")
+        self.assertContains(res, f"/es/project/{p.id}/")
 
