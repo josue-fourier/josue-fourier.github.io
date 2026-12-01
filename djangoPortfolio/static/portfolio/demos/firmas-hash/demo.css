@@ -1126,6 +1126,56 @@ body.en-demo .saltar, body.en-demo .avance { opacity: 0; pointer-events: none; }
   .escena *, .escena .texto, .escena .visual { animation-duration: .01s !important; animation-delay: 0s !important; transition: none !important; }
 }
 
+/* Modo simple / experto (agregado para el portafolio) */
+body.modo-simple .solo-experto { display: none !important; }
+body:not(.modo-simple) .solo-simple { display: none !important; }
+.modo { display: inline-flex; border: 1px solid var(--border); border-radius: 999px; padding: 3px; background: var(--bg); }
+.modo button { border: 0; background: none; padding: 6px 14px; border-radius: 999px; font: 700 13px var(--sans); color: var(--text-dim); cursor: pointer; }
+.modo button.on { background: var(--text); color: #fff; }
+.btn-grande { font-size: 16px; padding: 11px 20px; }
+.narrador { font-size: 17px; line-height: 1.55; background: var(--bg-card); border: 1px solid var(--border); border-left: 5px solid var(--red); border-radius: 12px; padding: 14px 18px; margin-bottom: 16px; color: var(--text); }
+#p3-narra { border-left-color: var(--green); }
+body.modo-simple .p2-layout { grid-template-columns: 1fr; max-width: 760px; margin: 0 auto; }
+#p1-simple { display: grid; gap: 10px; }
+.s-cabeza, .s-fila { display: grid; grid-template-columns: minmax(150px, 1.3fr) 2fr 90px minmax(90px, .8fr); gap: 14px; align-items: center; }
+.s-cabeza { font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--text-muted); font-weight: 700; }
+.s-fila { font-size: 15.5px; }
+.s-nombre { font-weight: 700; }
+.s-barra { height: 16px; background: var(--bg-card-2); border-radius: 8px; overflow: hidden; }
+.s-barra i { display: block; height: 100%; background: var(--blue); border-radius: 8px; transition: width .6s ease; }
+.s-bytes { font-family: var(--mono); font-weight: 700; text-align: right; }
+.s-ok { color: var(--green); font-weight: 800; }
+.s-falla .s-ok { color: var(--red); }
+.s-ref { color: var(--text-muted); border-top: 1px dashed var(--border-strong); padding-top: 10px; }
+.s-ref .s-barra i { background: var(--text-muted); }
+.s-ref .s-ok { color: var(--text-muted); font-weight: 600; font-size: 13px; }
+.s-nota { font-size: 14.5px; color: var(--text-dim); margin-top: 4px; }
+
+/* El proyecto en 30 segundos */
+.escena.proyecto { grid-template-columns: 1fr; max-width: 1000px; }
+.escena.proyecto .texto p { max-width: none; }
+.p-pasos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin: 18px 0; }
+.p-pasos div { display: flex; gap: 12px; align-items: flex-start; }
+.p-pasos b { flex: none; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: var(--blue); color: #fff; font-size: 15px; }
+.escena .p-pasos p { font-size: 16px; color: var(--text); }
+.p-cifras { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 8px 0 16px; }
+.p-cifras div { background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 14px; display: grid; gap: 4px;
+  opacity: 0; transform: translateY(14px); transition: opacity .5s, transform .5s; }
+.escena.activa .p-cifras div { opacity: 1; transform: none; }
+.p-cifras div:nth-child(2) { transition-delay: .15s; } .p-cifras div:nth-child(3) { transition-delay: .3s; } .p-cifras div:nth-child(4) { transition-delay: .45s; }
+.p-cifras strong { font-size: clamp(24px, 3vw, 34px); color: var(--blue-dark); letter-spacing: -0.02em; }
+.p-cifras div:nth-child(4) strong { color: var(--red-dark); }
+.p-cifras strong { white-space: nowrap; }
+.p-cifras div:nth-child(4) strong { font-size: clamp(20px, 2.4vw, 28px); }
+.p-cifras span { font-size: 14px; color: var(--text-dim); }
+.escena .p-conclusion { font-size: 18px; color: var(--text); background: var(--green-soft); border-left: 4px solid var(--green); padding: 10px 14px; border-radius: 8px; }
+.p-equipo { margin-top: 16px; font-size: 14.5px; }
+.escena .p-equipo p { font-size: 14px; color: var(--text-muted); }
+.p-equipo ul { list-style: none; display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 10px 0; }
+.p-equipo li { display: grid; gap: 2px; color: var(--text-dim); font-size: 13.5px; }
+.p-equipo li b { color: var(--text); font-size: 15px; }
+.p-link { font-weight: 700; color: var(--blue-dark); }
+
 /* Celular (agregado para el portafolio) */
 @media (max-width: 760px) {
   .topbar { position: static; flex-wrap: wrap; padding: 10px 16px; gap: 10px; }
@@ -1144,6 +1194,14 @@ body.en-demo .saltar, body.en-demo .avance { opacity: 0; pointer-events: none; }
   .sello { width: 30px; height: 30px; }
   .fila-hash code { font-size: 12px; }
   .tree-scroll { overflow-x: auto; }
+  .p-pasos, .p-cifras, .p-equipo ul { grid-template-columns: 1fr 1fr; }
+  .p-pasos { grid-template-columns: 1fr; }
+  .s-cabeza { display: none; }
+  .s-fila { grid-template-columns: 1fr auto; gap: 4px 10px; }
+  .s-nombre { grid-area: 1 / 1; } .s-ok { grid-area: 1 / 2; }
+  .s-barra { grid-area: 2 / 1 / 3 / 3; } .s-bytes { grid-area: 3 / 1; text-align: left; font-size: 13px; }
+  .modo button { padding: 5px 10px; }
+  .narrador { font-size: 16px; }
   .tree-scroll .tree-svg { min-width: 760px; }
   .avance { right: 8px; }
   .saltar { top: 44px; right: 12px; }

@@ -1,4 +1,4 @@
-{% load static %}{% load i18n %}{% get_current_language as CURRENT_LANG %}{% with v="4" %}<!DOCTYPE html>
+{% load static %}{% load i18n %}{% get_current_language as CURRENT_LANG %}{% with v="7" %}<!DOCTYPE html>
 <html lang="es">
 <head>
   <meta charset="UTF-8">
@@ -19,7 +19,7 @@
   <link rel="stylesheet" href="{% static 'portfolio/demos/firmas-hash/demo.css' %}?v={{ v }}">
   <script defer src="https://analytics.proyectosos.cl/script.js" data-website-id="31434b15-eee1-4168-8f9f-bd302c62124a" data-domains="josnic.cl,www.josnic.cl"></script>
 </head>
-<body data-fuente="{% static 'portfolio/demos/firmas-hash/fuente.json' %}?v={{ v }}">
+<body class="modo-simple" data-fuente="{% static 'portfolio/demos/firmas-hash/fuente.json' %}?v={{ v }}">
   <nav class="portfolio-bar">
     {% if ficha %}<a href="{% url 'project_detail' ficha.id %}">&larr; Volver al proyecto</a>{% else %}<a href="{% url 'root' %}">&larr; Josué Leiva · portafolio</a>{% endif %}
     <span>Proyecto TEL252 · UTFSM · 2026</span>
@@ -131,6 +131,35 @@
       </div>
     </section>
 
+    <section class="escena proyecto">
+      <div class="texto">
+        <p class="kicker">El proyecto en 30 segundos</p>
+        <h2>¿Cuánto cuesta una firma que resista al cuántico?</h2>
+        <div class="p-pasos">
+          <div><b>1</b><p>Programamos tres firmas basadas en hash desde cero, en Python y solo con SHA-256.</p></div>
+          <div><b>2</b><p>Medimos cada operación 10 000 veces frente a ECDSA, la firma que se usa hoy.</p></div>
+          <div><b>3</b><p>Atacamos nuestra propia implementación para ver qué pasa si se reutiliza una llave.</p></div>
+        </div>
+        <div class="p-cifras">
+          <div><strong>2,5×</strong><span>tiempo para comprobar una firma, frente a ECDSA</span></div>
+          <div><strong>36×</strong><span>peso de la firma, frente a ECDSA</span></div>
+          <div><strong>16</strong><span>firmas con una sola llave pública de 32 bytes</span></div>
+          <div><strong>1 000 / 1 000</strong><span>falsificaciones al reutilizar una llave</span></div>
+        </div>
+        <p class="p-conclusion"><strong>Conclusión:</strong> resistir al cuántico es viable en tiempo. El costo real es el tamaño, y llevar la cuenta de las llaves usadas.</p>
+        <div class="p-equipo">
+          <p>Equipo Hashquantum (grupo 12) · TEL252 Criptografía y Seguridad de la Información · UTFSM, 2026 · Prof. Berioska Contreras</p>
+          <ul>
+            <li><b>Josué Leiva</b>Árbol de Merkle, mediciones y gráficos</li>
+            <li><b>Sebastián Moya</b>Marco teórico y presentación</li>
+            <li><b>Cristian Pizarro</b>Informe y coordinación</li>
+            <li><b>Bastián Reyes</b>Lamport, WOTS, el ataque y esta demo</li>
+          </ul>
+          <a class="p-link" href="https://github.com/josue-fourier/Tareas-TEL252-Crypto-2026-2/tree/main/Proyecto" rel="noopener">Ver el código y el informe en GitHub →</a>
+        </div>
+      </div>
+    </section>
+
     <section class="escena final">
       <div class="texto">
         <h2>Ahora pruébalo tú.</h2>
@@ -158,6 +187,9 @@
     </nav>
 
     <div class="top-actions">
+      <div class="modo" role="group" aria-label="Nivel de detalle">
+        <button type="button" data-modo="simple">Simple</button><button type="button" data-modo="experto">Experto</button>
+      </div>
       <button class="btn" id="btn-code" title="Ver código real ejecutado (Tecla C)">&lt;/&gt; Código</button>
     </div>
   </header>
@@ -201,9 +233,10 @@
         </div>
       </div>
 
-      <div class="schemes-grid" id="p1-schemes-grid"></div>
+      <div class="card solo-simple"><div id="p1-simple"></div></div>
+      <div class="schemes-grid solo-experto" id="p1-schemes-grid"></div>
 
-      <div class="card">
+      <div class="card solo-experto">
         <div class="card-title">
           <span>¿Cuánto pesa cada firma? (bytes)</span>
           <span class="mono" style="color:var(--blue-dark); font-size:12px;">Menor tamaño de firma ⇄ Cadenas más largas</span>
@@ -223,35 +256,38 @@
           <p>Una víctima firma 6 pagos con la misma llave Lamport. Mallory junta los sellos y firma un pago propio, sin la llave privada.</p>
         </div>
         <div class="controls">
-          <button class="btn" id="btn-p2-reset">↻ Nueva víctima</button>
-          <button class="btn btn-amber" id="btn-p2-step">+ Interceptar firma (k+1)</button>
-          <button class="btn btn-danger" id="btn-p2-auto">⚡ Ejecutar ataque completo</button>
+          <button class="btn btn-danger btn-grande solo-simple" id="btn-p2-next" type="button">Siguiente paso</button>
+          <button class="btn solo-experto" id="btn-p2-reset">↻ Nueva víctima</button>
+          <button class="btn btn-amber solo-experto" id="btn-p2-step">+ Interceptar firma (k+1)</button>
+          <button class="btn btn-danger solo-experto" id="btn-p2-auto">⚡ Ejecutar ataque completo</button>
         </div>
       </div>
 
-      <div class="guia">
+      <div class="guia solo-experto">
         <div><h3>Qué ves</h3><p>Alguien reutiliza una llave de un solo uso.</p></div>
         <div><h3>Fíjate</h3><p>Cada cuadro rojo es una posición que Mallory ya puede imitar.</p></div>
         <div><h3>Por qué importa</h3><p>Con 6 firmas, falsifica en milisegundos.</p></div>
       </div>
 
+      <div class="narrador solo-simple" id="p2-narra" aria-live="polite"></div>
+
       <div class="p2-layout">
         <div class="card">
           <div class="card-title">
             <span>Las 256 posiciones de la huella (cada casilla, un par de sellos)</span>
-            <span class="mono" id="p2-pk-lbl" style="font-size:11.5px; color:var(--text-muted);">PK: —</span>
+            <span class="mono solo-experto" id="p2-pk-lbl" style="font-size:11.5px; color:var(--text-muted);">PK: —</span>
           </div>
 
           <div class="matrix-legend">
-            <span class="leg-item"><i class="leg-dot" style="background:#FFFFFF; border:1px solid #CBD5E1;"></i> Sin revelar</span>
-            <span class="leg-item"><i class="leg-dot" style="background:var(--amber-soft); border:1px solid #D97706;"></i> Fijo en 0 (1/2)</span>
-            <span class="leg-item"><i class="leg-dot" style="background:var(--blue-soft); border:1px solid #4C72B0;"></i> Fijo en 1 (1/2)</span>
-            <span class="leg-item"><i class="leg-dot" style="background:var(--red-soft); border:1px solid #C44E52;"></i> Comprometido (0 y 1 expuestos)</span>
+            <span class="leg-item"><i class="leg-dot" style="background:#FFFFFF; border:1px solid #CBD5E1;"></i> Aún no vio ningún sello</span>
+            <span class="leg-item"><i class="leg-dot" style="background:var(--amber-soft); border:1px solid #D97706;"></i> Vio solo el sello «0»</span>
+            <span class="leg-item"><i class="leg-dot" style="background:var(--blue-soft); border:1px solid #4C72B0;"></i> Vio solo el sello «1»</span>
+            <span class="leg-item"><i class="leg-dot" style="background:var(--red-soft); border:1px solid #C44E52;"></i> Vio los dos: Mallory la puede imitar (✕)</span>
           </div>
 
           <div class="bit-matrix" id="p2-matrix"></div>
 
-          <div class="kpi-strip">
+          <div class="kpi-strip solo-experto">
             <div class="kpi">
               <div class="k-lbl">Secretos revelados</div>
               <div class="k-val" id="p2-kpi-sec" style="color:var(--blue-dark);">0 / 512</div>
@@ -270,7 +306,7 @@
           </div>
         </div>
 
-        <div style="display:flex; flex-direction:column; gap:14px;">
+        <div class="solo-experto" style="display:flex; flex-direction:column; gap:14px;">
           <div class="card">
             <div class="card-title">
               <span>Mensajes legítimos interceptados por Mallory</span>
@@ -320,20 +356,23 @@
           <p>Cada firma gasta una hoja del árbol (h = 4, w = 16) y trae el camino para comprobarla hasta la copa. La 17 se rechaza.</p>
         </div>
         <div class="controls">
-          <button class="btn" id="btn-p3-reset">↻ Nuevo árbol</button>
-          <button class="btn btn-green" id="btn-p3-sign">✍ Firmar siguiente (#1/16)</button>
-          <button class="btn btn-primary" id="btn-p3-auto">▶ Auto-firmar hasta 16</button>
-          <button class="btn btn-danger" id="btn-p3-illegal" style="display:none;">⛔ Intentar firma #17 (Ilegal)</button>
+          <button class="btn btn-green btn-grande solo-simple" id="btn-p3-next" type="button">Firmar</button>
+          <button class="btn solo-experto" id="btn-p3-reset">↻ Nuevo árbol</button>
+          <button class="btn btn-green solo-experto" id="btn-p3-sign">✍ Firmar siguiente (#1/16)</button>
+          <button class="btn btn-primary solo-experto" id="btn-p3-auto">▶ Auto-firmar hasta 16</button>
+          <button class="btn btn-danger solo-experto" id="btn-p3-illegal" style="display:none;">⛔ Intentar firma #17 (Ilegal)</button>
         </div>
       </div>
 
-      <div class="guia">
+      <div class="guia solo-experto">
         <div><h3>Qué ves</h3><p>16 firmas con una sola llave pública.</p></div>
         <div><h3>Fíjate</h3><p>Haz clic en una hoja usada para ver su camino hasta la copa.</p></div>
         <div><h3>Por qué importa</h3><p>La firma 17 se rechaza: no quedan hojas.</p></div>
       </div>
 
-      <div class="merkle-status-bar">
+      <div class="narrador solo-simple" id="p3-narra" aria-live="polite"></div>
+
+      <div class="merkle-status-bar solo-experto">
         <div class="card" style="padding:12px 15px; border-left:4px solid var(--green);">
           <div style="font-size:11.5px; color:var(--text-muted); text-transform:uppercase; font-weight:800;">Clave Pública Global (Raíz · 32 B)</div>
           <div class="mono" id="p3-root-hex" style="font-size:12.8px; color:var(--green-dark); font-weight:700; margin-top:4px; word-break:break-all;">—</div>
@@ -355,10 +394,10 @@
         <div class="tree-legend">
           <div style="display:flex; flex-wrap:wrap; gap:14px;">
             <span class="leg-item"><i class="leg-dot" style="background:#FFFFFF; border:1.5px solid #2E7D5B;"></i> Hoja disponible</span>
-            <span class="leg-item"><i class="leg-dot" style="background:var(--blue-soft); border:1.5px solid #2B4C7E;"></i> Hoja firmando (idx)</span>
-            <span class="leg-item"><i class="leg-dot" style="background:var(--amber-soft); border:1.5px solid #D97706;"></i> Auth Path (4 hermanos)</span>
-            <span class="leg-item"><i class="leg-dot" style="background:var(--green-soft); border:1.5px solid #2E7D5B;"></i> Camino reconstruido → Raíz</span>
-            <span class="leg-item"><i class="leg-dot" style="background:#F1F5F9; border:1px solid #94A3B8;"></i> Hoja consumida</span>
+            <span class="leg-item"><i class="leg-dot" style="background:var(--blue-soft); border:1.5px solid #2B4C7E;"></i> Hoja que firma ahora</span>
+            <span class="leg-item"><i class="leg-dot" style="background:var(--amber-soft); border:1.5px solid #D97706;"></i> Piezas que viajan con la firma</span>
+            <span class="leg-item"><i class="leg-dot" style="background:var(--green-soft); border:1.5px solid #2E7D5B;"></i> Camino de comprobación hasta la copa</span>
+            <span class="leg-item"><i class="leg-dot" style="background:#F1F5F9; border:1px solid #94A3B8;"></i> Hoja ya gastada</span>
           </div>
           <span class="mono" style="font-size:11.5px; color:var(--text-muted);">Tip: haz clic en cualquier hoja firmada para inspeccionar su Auth Path</span>
         </div>
@@ -374,7 +413,7 @@
         </div>
       </div>
 
-      <div class="p3-bottom">
+      <div class="p3-bottom solo-experto">
         <div class="card">
           <div class="card-title">
             <span>De qué está hecha una firma Merkle (2 308 B)</span>

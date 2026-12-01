@@ -113,6 +113,7 @@
         .join("");
 
       renderParte1Chart(data.esquemas);
+      renderP1Simple(data);
     }
 
     function renderParte1Chart(esquemas) {
@@ -155,6 +156,7 @@
 
     function renderParte2(data) {
       state.p2Data = data;
+      narrarP2(data);
       document.getElementById("p2-pk-lbl").textContent = `PK víctima: ${data.pk_preview}… (16 384 B)`;
       document.getElementById("p2-k-badge").textContent = `k = ${data.k} / 6`;
 
@@ -507,6 +509,7 @@
 
     function renderParte3(data) {
       state.p3Data = data;
+      narrarP3(data);
       document.getElementById("p3-root-hex").textContent = data.root;
       document.getElementById("p3-counter-lbl").textContent = `${data.next_index} / ${data.num_leaves}`;
 
@@ -718,6 +721,102 @@
         else if (state.activeTab === "p3") merkleSignOnce();
       }
     });
+
+    // ---------------- Modo simple (agregado para el portafolio) ----------------
+    const NOMBRE_SIMPLE = { lamport: "Lamport", wots_4: "WOTS, escalera corta (w = 4)", wots_16: "WOTS, equilibrio (w = 16)", wots_256: "WOTS, escalera larga (w = 256)", merkle: "Árbol de Merkle (16 firmas)" };
+
+    function renderP1Simple(data) {
+      const max = 8192;
+      const fila = (nombre, bytes, ok, clase = "") => `
+        <div class="s-fila ${clase}">
+          <span class="s-nombre">${nombre}</span>
+          <span class="s-barra"><i style="width:${Math.max(1.5, (bytes / max) * 100)}%"></i></span>
+          <span class="s-bytes">${fmtNum(bytes)} B</span>
+          <span class="s-ok">${ok}</span>
+        </div>`;
+      const filas = data.esquemas.map((e) => {
+        const p = e.pruebas || {};
+        const ok = [p.valida, p.alterado_rechazado, p.otra_clave_rechazada].every(Boolean);
+        return fila(NOMBRE_SIMPLE[e.id] || escapeHtml(e.nombre), e.sig_size, ok ? "✓ Sí" : "✕ No", ok ? "" : "s-falla");
+      }).join("");
+      document.getElementById("p1-simple").innerHTML = `
+        <div class="s-cabeza"><span>Método</span><span>Peso de la firma</span><span></span><span>¿Detectó los 3 engaños?</span></div>
+        ${filas}
+        ${fila("Firma actual (ECDSA), para comparar", 64, "no resiste al cuántico", "s-ref")}
+        <p class="s-nota">Los cinco métodos rechazan el mensaje cambiado y la llave equivocada. Lo que cambia es cuánto pesa la firma:
+          compara la barra de Lamport con la de Merkle, y ambas con la firma actual.</p>`;
+    }
+
+    function narrarP2(d) {
+      const btn = document.getElementById("btn-p2-next");
+      let txt;
+      if (d.ataque) {
+        txt = `<strong>Mallory lo logró.</strong> Firmó «${escapeHtml(d.ataque.mensaje_falso)}» en ${fmtNum(d.ataque.intentos)} intentos
+          (${d.ataque.tiempo_ms} ms), sin conocer la llave privada. El banco lo aceptaría como auténtico.
+          Por eso cada llave se usa <strong>una sola vez</strong>.`;
+        btn.textContent = "↻ Empezar de nuevo";
+      } else if (d.k === 0) {
+        txt = `La víctima tiene una llave de un solo uso: <strong>dos sellos secretos por cada una de las 256 casillas</strong>.
+          Mallory espía todo lo que la víctima publica. Pulsa «Siguiente paso» para que firme su primer pago.`;
+        btn.textContent = "Siguiente paso: firma 1 de 6";
+      } else if (d.k === 1) {
+        txt = `<strong>Firma 1</strong> («Pago autorizado #1»): Mallory vio un sello de cada casilla. Todavía no puede cambiar
+          ninguna posición, así que no puede falsificar nada. Pero la víctima vuelve a usar la misma llave…`;
+        btn.textContent = "Siguiente paso: firma 2 de 6";
+      } else if (d.k < 6) {
+        txt = `<strong>Firma ${d.k}:</strong> Mallory ya puede imitar <strong>${d.bits_comprometidos} de 256</strong> casillas
+          (las rojas, con ✕), porque vio sus dos sellos. Le faltan ${d.bits_fijos}. Cada firma nueva le regala más.`;
+        btn.textContent = `Siguiente paso: firma ${d.k + 1} de 6`;
+      } else {
+        txt = `<strong>Firma 6:</strong> solo le faltan <strong>${d.bits_fijos} casillas</strong>. Ya no necesita más firmas: probará
+          mensajes del tipo «Transferir $1 000 a Mallory #n» hasta encontrar uno que calce en esas casillas.`;
+        btn.textContent = "⚡ Falsificar";
+      }
+      document.getElementById("p2-narra").innerHTML = txt;
+    }
+
+    function narrarP3(d) {
+      const btn = document.getElementById("btn-p3-next");
+      const n = d.next_index;
+      let txt;
+      if (d.bloqueado) {
+        txt = `<strong>El sistema se niega:</strong> no quedan hojas. Usar de nuevo una hoja gastada sería repetir una llave
+          de un solo uso, y volvería el ataque de la pestaña 02. Para seguir firmando se necesita un árbol nuevo.`;
+        btn.textContent = "↻ Árbol nuevo";
+      } else if (n === 0) {
+        txt = `El firmante tiene un árbol con <strong>16 hojas</strong>, y cada hoja es una llave de un solo uso.
+          Solo publica la copa, de 32 bytes: con eso, cualquiera podrá comprobar sus 16 firmas.`;
+        btn.textContent = "Firmar la transacción 1";
+      } else if (n < d.num_leaves) {
+        const f = d.firmas[d.firmas.length - 1];
+        txt = `<strong>Firma ${n} de 16</strong> («${escapeHtml(f.mensaje)}»): se gastó la hoja #${f.idx}. Quien la recibe sube
+          por el camino verde hasta la copa y ve que coincide con la publicada: la firma es válida. Quedan ${d.num_leaves - n} hojas.`;
+        btn.textContent = `Firmar la transacción ${n + 1}`;
+      } else {
+        txt = `Se gastaron las <strong>16 hojas</strong>. ¿Qué pasa si el firmante intenta una firma más?`;
+        btn.textContent = "Intentar la firma 17";
+      }
+      document.getElementById("p3-narra").innerHTML = txt;
+    }
+
+    document.getElementById("btn-p2-next").addEventListener("click", () => {
+      if (state.p2Data && state.p2Data.ataque) parte2Reset();
+      else parte2Step();
+    });
+    document.getElementById("btn-p3-next").addEventListener("click", () => {
+      if (state.p3Data && state.p3Data.bloqueado) merkleReset();
+      else merkleSignOnce();
+    });
+
+    function ponerModo(modo) {
+      document.body.classList.toggle("modo-simple", modo === "simple");
+      document.querySelectorAll(".modo button").forEach((b) => b.classList.toggle("on", b.dataset.modo === modo));
+      try { localStorage.setItem("firmas-hash-modo", modo); } catch (e) { /* sin almacenamiento: queda en simple */ }
+    }
+    document.querySelectorAll(".modo button").forEach((b) => b.addEventListener("click", () => ponerModo(b.dataset.modo)));
+    let modoGuardado = "simple";
+    try { modoGuardado = localStorage.getItem("firmas-hash-modo") || "simple"; } catch (e) { /* idem */ }
+    ponerModo(modoGuardado);
 
     // ---------------- Boot ----------------
     async function boot() {
