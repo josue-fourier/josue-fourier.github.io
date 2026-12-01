@@ -1004,36 +1004,116 @@ body {
   .p2-layout, .p3-bottom, .merkle-status-bar, .avalanche-grid { grid-template-columns: 1fr; }
 }
 
-/* Introducción y guías (agregado para el portafolio) */
-.intro { background: var(--bg-card); border: 1px solid var(--border); border-radius: 14px; box-shadow: var(--shadow-sm); margin-bottom: 22px; }
-.intro summary { cursor: pointer; padding: 12px 18px; font-weight: 700; color: var(--blue-dark); font-size: 14px; }
-.intro-body { padding: 0 22px 20px; }
-.intro-kicker { font-family: var(--mono); font-size: 12px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.04em; }
-.intro h2 { font-size: 26px; line-height: 1.25; margin: 6px 0 10px; letter-spacing: -0.02em; }
-.intro-lead { font-size: 15.5px; color: var(--text-dim); max-width: 980px; }
-.intro-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 16px 0; }
-.intro-card { background: var(--bg-card-2); border-radius: 12px; padding: 14px 16px; border-top: 4px solid var(--blue); }
-.intro-card:nth-child(1) { border-top-color: var(--red); }
-.intro-card:nth-child(3) { border-top-color: var(--green); }
-.intro-card h3 { font-size: 16px; margin-bottom: 4px; }
-.intro-card p, .intro-pasos { font-size: 14px; color: var(--text-dim); }
-.intro-result { background: var(--blue-soft); border-radius: 10px; padding: 10px 14px; font-size: 14.5px; color: var(--blue-dark); }
-.intro-pasos { margin: 12px 0 0 20px; display: grid; gap: 4px; }
-.intro-sub { font-size: 16px; margin: 18px 0 8px; }
-.intro-idea { margin-top: 14px; padding: 12px 16px; border-radius: 10px; background: var(--green-soft); border-left: 4px solid var(--green); }
-.intro-idea h3 { font-size: 14px; color: var(--green-dark); margin-bottom: 4px; }
-.intro-idea p { font-size: 15px; color: var(--text); }
-.glosario { margin-top: 14px; font-size: 14px; }
-.glosario summary { cursor: pointer; font-weight: 700; color: var(--blue-dark); }
-.glosario dl { display: grid; grid-template-columns: max-content 1fr; gap: 6px 14px; margin-top: 8px; color: var(--text-dim); }
-.glosario dt { font-weight: 700; color: var(--text); }
-@media (max-width: 760px) { .glosario dl { grid-template-columns: 1fr; } .glosario dd { margin-bottom: 6px; } }
+/* Guías por pestaña (agregado para el portafolio) */
 .guia { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 16px; }
-.guia > div { background: var(--bg-card); border: 1px solid var(--border); border-left: 4px solid var(--amber); border-radius: 10px; padding: 10px 14px; }
+.guia > div { background: var(--bg-card); border: 1px solid var(--border); border-left: 4px solid var(--amber); border-radius: 10px; padding: 9px 14px; }
 .guia > div:nth-child(2) { border-left-color: var(--blue); }
 .guia > div:nth-child(3) { border-left-color: var(--green); }
-.guia h3 { font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); margin-bottom: 4px; }
-.guia p { font-size: 14px; color: var(--text-dim); }
+.guia h3 { font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted); margin-bottom: 2px; }
+.guia p { font-size: 14.5px; color: var(--text); }
+
+/* Historia con scroll (agregado para el portafolio) */
+html { scroll-snap-type: y proximity; scroll-behavior: smooth; }
+.escena {
+  min-height: 100svh; scroll-snap-align: start;
+  display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 48px;
+  max-width: 1100px; margin: 0 auto; padding: 48px 32px;
+}
+.escena .texto h2 { font-size: clamp(28px, 4.2vw, 46px); line-height: 1.12; letter-spacing: -0.025em; margin-bottom: 14px; }
+.escena .texto p { font-size: clamp(17px, 1.6vw, 20px); color: var(--text-dim); max-width: 30ch; }
+.escena .texto p + p { margin-top: 10px; }
+.escena .kicker { font-family: var(--mono); font-size: 13px !important; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted) !important; margin-bottom: 10px; }
+.escena .dato { color: var(--blue-dark) !important; }
+.escena .pista { font-size: 15px !important; color: var(--text-muted) !important; animation: flotar 1.6s ease-in-out infinite; }
+.escena .visual { display: grid; place-items: center; gap: 14px; }
+.escena.final { grid-template-columns: 1fr; text-align: center; min-height: 70svh; }
+.escena.final .texto p { margin: 0 auto 22px; }
+.escena.final .btn { font-size: 17px; padding: 12px 22px; }
+
+/* Entrada: texto y visual suben al activarse */
+.escena .texto, .escena .visual { opacity: 0; transform: translateY(28px); transition: opacity .7s ease, transform .7s ease; }
+.escena.activa .texto, .escena.activa .visual { opacity: 1; transform: none; }
+.escena.activa .visual { transition-delay: .15s; }
+
+/* 1. Carta con timbre */
+.carta { position: relative; background: var(--bg-card); border: 1px solid var(--border); border-radius: 14px; box-shadow: var(--shadow-md); padding: 34px 30px; font-family: var(--mono); font-size: 18px; }
+.timbre { position: absolute; right: -18px; bottom: -22px; padding: 8px 14px; border: 3px solid var(--green); color: var(--green); border-radius: 10px; font-weight: 800; background: var(--bg-card); transform: rotate(-8deg) scale(2.4); opacity: 0; }
+.escena.activa .timbre { animation: timbrar .5s .8s cubic-bezier(.2,1.6,.4,1) forwards; }
+@keyframes timbrar { to { transform: rotate(-8deg) scale(1); opacity: 1; } }
+
+/* 2. Candado que se rompe */
+.candado { width: 140px; color: var(--text); }
+.candado .grieta { stroke-dasharray: 90; stroke-dashoffset: 90; }
+.escena.activa .candado .arco { animation: abrir .6s 1.1s ease forwards; transform-origin: 90px 62px; }
+.escena.activa .candado .cuerpo { animation: temblar .5s .5s ease; }
+.escena.activa .candado .grieta { animation: grieta .5s .6s ease forwards; }
+.escena.activa .candado { animation: rojo .3s 1.1s forwards; }
+@keyframes abrir { to { transform: translateY(-14px) rotate(20deg); } }
+@keyframes temblar { 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
+@keyframes grieta { to { stroke-dashoffset: 0; } }
+@keyframes rojo { to { color: var(--red); } }
+
+/* 3. Licuadora: huellas */
+.escena .licuadora { justify-items: stretch; width: min(100%, 460px); }
+.fila-hash { display: flex; align-items: center; gap: 12px; background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; }
+.fila-hash .entrada { font-family: var(--mono); font-weight: 800; font-size: 18px; min-width: 64px; }
+.fila-hash .entrada b { color: var(--red); }
+.fila-hash .flecha { color: var(--text-muted); }
+.fila-hash code { font-family: var(--mono); font-size: 14px; color: var(--blue-dark); overflow: hidden; white-space: nowrap; clip-path: inset(0 100% 0 0); }
+.fila-hash code.distinta { color: var(--red-dark); }
+.escena.activa .fila-hash code { animation: revelar 1s .5s steps(24) forwards; }
+.escena.activa .fila-hash code.distinta { animation-delay: 1.6s; }
+@keyframes revelar { to { clip-path: inset(0 0 0 0); } }
+
+/* 4-5. Sellos de Lamport */
+.sellos { display: grid; grid-template-columns: repeat(8, 38px); gap: 8px; }
+.sello { width: 38px; height: 38px; border-radius: 8px; border: 2px dashed #94A3B8; background: var(--bg-card); }
+.escena.activa .sello.visto { animation: mostrar .35s calc(.4s + var(--i) * .12s) forwards; }
+.escena.activa .sello.ambos { animation-name: mostrar-rojo; }
+@keyframes mostrar { to { background: var(--blue); border-color: var(--blue-dark); border-style: solid; } }
+@keyframes mostrar-rojo { to { background: var(--red); border-color: var(--red-dark); border-style: solid; } }
+.falsa { font-family: var(--mono); font-weight: 800; color: var(--red-dark); opacity: 0; }
+.escena.activa .falsa { animation: aparecer .5s 2s forwards; }
+@keyframes aparecer { to { opacity: 1; } }
+
+/* 6. Escalera de WOTS */
+.escalera { display: flex; align-items: flex-end; gap: 8px; height: 200px; }
+.escalera span { width: 30px; height: calc(22px + var(--i) * 24px); border-radius: 6px; background: var(--bg-card-2); border: 2px solid var(--border-strong); }
+.escena.activa .escalera span { animation: mostrar .3s calc(.3s + var(--i) * .15s) forwards; }
+.escena.activa .escalera span.peldano { animation: mostrar .3s 1.05s forwards, latir 1s 1.4s 2; }
+.escena.activa .escalera span.cima, .escena.activa .escalera span:nth-child(7) { animation: verde .3s calc(1.8s + (var(--i) - 6) * .2s) forwards; }
+@keyframes verde { to { background: var(--green); border-color: var(--green-dark); } }
+@keyframes latir { 50% { transform: scale(1.15); } }
+
+/* 7. Árbol de Merkle */
+.arbol { width: min(100%, 420px); }
+.arbol .ramas path { stroke: var(--border-strong); stroke-width: 2; fill: none; }
+.arbol .camino { stroke: var(--blue); stroke-width: 5; fill: none; stroke-linecap: round; stroke-dasharray: 260; stroke-dashoffset: 260; }
+.arbol circle { fill: var(--bg-card); stroke: var(--border-strong); stroke-width: 2; }
+.arbol circle.usada { fill: var(--border-strong); }
+.arbol circle.activa { fill: var(--blue); stroke: var(--blue-dark); }
+.arbol circle.copa { fill: var(--bg-card); stroke: var(--green); stroke-width: 3; }
+.escena.activa .arbol .camino { animation: grieta 1.2s .6s ease forwards; }
+.escena.activa .arbol circle.copa { animation: copa .4s 1.8s forwards; }
+@keyframes copa { to { fill: var(--green); } }
+
+/* 8. Barras del precio */
+.escena .barras { width: min(100%, 440px); justify-items: stretch; }
+.barra { display: grid; grid-template-columns: 1fr auto; gap: 6px 12px; font-size: 16px; }
+.barra span { grid-column: 1 / -1; color: var(--text-dim); }
+.barra i { height: 18px; border-radius: 9px; background: var(--blue); width: 0; }
+.barra + .barra i { background: var(--red); }
+.barra b { font-family: var(--mono); font-size: 20px; }
+.escena.activa .barra i { animation: crecer 1s .4s ease forwards; }
+.escena.activa .barra + .barra i { animation-delay: .9s; }
+@keyframes crecer { to { width: var(--w); } }
+.barras .nota { font-size: 13px; color: var(--text-muted); }
+
+@keyframes flotar { 50% { transform: translateY(6px); } }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .escena *, .escena .texto, .escena .visual { animation-duration: .01s !important; animation-delay: 0s !important; transition: none !important; }
+}
 
 /* Celular (agregado para el portafolio) */
 @media (max-width: 760px) {
@@ -1046,8 +1126,12 @@ body {
   .schemes-grid, .kpi-strip, .msg-chips, .auth-steps-grid { grid-template-columns: 1fr; }
   .section-head, .controls { flex-wrap: wrap; }
   .msg-input-wrap { width: 100%; }
-  .intro-grid, .guia { grid-template-columns: 1fr; }
-  .intro h2 { font-size: 21px; }
+  .guia { grid-template-columns: 1fr; gap: 8px; }
+  .escena { grid-template-columns: 1fr; align-content: center; gap: 28px; padding: 40px 20px; text-align: left; }
+  .escena .visual { order: -1; }
+  .sellos { grid-template-columns: repeat(8, 30px); gap: 6px; }
+  .sello { width: 30px; height: 30px; }
+  .fila-hash code { font-size: 12px; }
   /* Que ninguna tarjeta empuje el ancho de la página; los hashes largos se cortan. */
   .card, .p2-layout > *, .p3-bottom > * { min-width: 0; }
   .card { overflow-x: hidden; overflow-wrap: anywhere; }

@@ -737,7 +737,7 @@
       const tab = location.hash.slice(1); // enlace directo a una pestaña: #p2, #p3
       if (["p1", "p2", "p3"].includes(tab)) {
         switchTab(tab);
-        document.querySelector(".intro").open = false; // quien llega a una pestaña quiere ver la simulación
+        document.querySelector(".ppt-ribbon").scrollIntoView(); // quien llega a una pestaña quiere ver la simulación
       }
       await runParte1();
     }
