@@ -1004,6 +1004,37 @@ body {
   .p2-layout, .p3-bottom, .merkle-status-bar, .avalanche-grid { grid-template-columns: 1fr; }
 }
 
+/* Introducción y guías (agregado para el portafolio) */
+.intro { background: var(--bg-card); border: 1px solid var(--border); border-radius: 14px; box-shadow: var(--shadow-sm); margin-bottom: 22px; }
+.intro summary { cursor: pointer; padding: 12px 18px; font-weight: 700; color: var(--blue-dark); font-size: 14px; }
+.intro-body { padding: 0 22px 20px; }
+.intro-kicker { font-family: var(--mono); font-size: 12px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.04em; }
+.intro h2 { font-size: 26px; line-height: 1.25; margin: 6px 0 10px; letter-spacing: -0.02em; }
+.intro-lead { font-size: 15.5px; color: var(--text-dim); max-width: 980px; }
+.intro-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 16px 0; }
+.intro-card { background: var(--bg-card-2); border-radius: 12px; padding: 14px 16px; border-top: 4px solid var(--blue); }
+.intro-card:nth-child(1) { border-top-color: var(--red); }
+.intro-card:nth-child(3) { border-top-color: var(--green); }
+.intro-card h3 { font-size: 16px; margin-bottom: 4px; }
+.intro-card p, .intro-pasos { font-size: 14px; color: var(--text-dim); }
+.intro-result { background: var(--blue-soft); border-radius: 10px; padding: 10px 14px; font-size: 14.5px; color: var(--blue-dark); }
+.intro-pasos { margin: 12px 0 0 20px; display: grid; gap: 4px; }
+.intro-sub { font-size: 16px; margin: 18px 0 8px; }
+.intro-idea { margin-top: 14px; padding: 12px 16px; border-radius: 10px; background: var(--green-soft); border-left: 4px solid var(--green); }
+.intro-idea h3 { font-size: 14px; color: var(--green-dark); margin-bottom: 4px; }
+.intro-idea p { font-size: 15px; color: var(--text); }
+.glosario { margin-top: 14px; font-size: 14px; }
+.glosario summary { cursor: pointer; font-weight: 700; color: var(--blue-dark); }
+.glosario dl { display: grid; grid-template-columns: max-content 1fr; gap: 6px 14px; margin-top: 8px; color: var(--text-dim); }
+.glosario dt { font-weight: 700; color: var(--text); }
+@media (max-width: 760px) { .glosario dl { grid-template-columns: 1fr; } .glosario dd { margin-bottom: 6px; } }
+.guia { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 16px; }
+.guia > div { background: var(--bg-card); border: 1px solid var(--border); border-left: 4px solid var(--amber); border-radius: 10px; padding: 10px 14px; }
+.guia > div:nth-child(2) { border-left-color: var(--blue); }
+.guia > div:nth-child(3) { border-left-color: var(--green); }
+.guia h3 { font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); margin-bottom: 4px; }
+.guia p { font-size: 14px; color: var(--text-dim); }
+
 /* Celular (agregado para el portafolio) */
 @media (max-width: 760px) {
   .topbar { position: static; flex-wrap: wrap; padding: 10px 16px; gap: 10px; }
@@ -1015,6 +1046,8 @@ body {
   .schemes-grid, .kpi-strip, .msg-chips, .auth-steps-grid { grid-template-columns: 1fr; }
   .section-head, .controls { flex-wrap: wrap; }
   .msg-input-wrap { width: 100%; }
+  .intro-grid, .guia { grid-template-columns: 1fr; }
+  .intro h2 { font-size: 21px; }
   /* Que ninguna tarjeta empuje el ancho de la página; los hashes largos se cortan. */
   .card, .p2-layout > *, .p3-bottom > * { min-width: 0; }
   .card { overflow-x: hidden; overflow-wrap: anywhere; }

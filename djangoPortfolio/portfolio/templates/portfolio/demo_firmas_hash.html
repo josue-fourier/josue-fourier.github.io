@@ -1,4 +1,4 @@
-{% load static %}{% load i18n %}{% get_current_language as CURRENT_LANG %}{% with v="1" %}<!DOCTYPE html>
+{% load static %}{% load i18n %}{% get_current_language as CURRENT_LANG %}{% with v="2" %}<!DOCTYPE html>
 <html lang="es">
 <head>
   <meta charset="UTF-8">
@@ -41,6 +41,56 @@
   </header>
 
   <main class="container">
+    <details class="intro" open>
+      <summary>¿De qué se trata? (explicado sin tecnicismos)</summary>
+      <div class="intro-body">
+        <p class="intro-kicker">Proyecto TEL252 · UTFSM · 2026</p>
+        <h2>Firmas digitales que un computador cuántico no podría falsificar</h2>
+        <p class="intro-lead">Cada vez que tu banco confirma una transferencia o tu celular instala una actualización, una <strong>firma digital</strong>
+          garantiza dos cosas: que el mensaje viene de quien dice venir y que nadie lo cambió en el camino. Las firmas que usamos hoy se apoyan en
+          problemas matemáticos que un <strong>computador cuántico</strong> lo bastante grande resolvería rápido. Por eso las autoridades de estándares
+          de EE. UU. (NIST) planean dejar de permitirlas después de 2035, y se buscan reemplazos.</p>
+
+        <div class="intro-idea">
+          <h3>La idea en una frase</h3>
+          <p>Una <strong>función hash</strong> funciona como una licuadora de datos: convierte cualquier mensaje en una «huella» corta, siempre la misma
+            para el mismo mensaje, y no hay forma de volver atrás. Las firmas de este proyecto solo dependen de esa licuadora, y los computadores
+            cuánticos apenas la debilitan.</p>
+        </div>
+
+        <h3 class="intro-sub">Los tres métodos que programamos (de más simple a más práctico)</h3>
+        <div class="intro-grid">
+          <div class="intro-card"><h3>1. Lamport</h3><p>Imagina dos sellos secretos para cada posición de la huella. Para firmar, muestras uno de cada par según lo que dice la huella.
+            Funciona, pero la firma es enorme (8 KB) y la llave sirve <strong>una sola vez</strong>: cada firma deja a la vista la mitad de los sellos.</p></div>
+          <div class="intro-card"><h3>2. WOTS</h3><p>En vez de un par de sellos por posición, usa «escaleras» de hashes, y firmar es mostrar un peldaño.
+            La firma baja a la cuarta parte (2 KB). Sigue siendo de un solo uso.</p></div>
+          <div class="intro-card"><h3>3. Árbol de Merkle</h3><p>Junta 16 llaves de un solo uso como hojas de un árbol y publica solo la copa (32 bytes).
+            Así, una sola llave pública alcanza para 16 firmas, siempre que el firmante lleve la cuenta de qué hojas ya usó.</p></div>
+        </div>
+
+        <p class="intro-result"><strong>¿Y cuánto cuesta?</strong> Comprobar una de estas firmas tomó 0,16 milésimas de segundo, solo 2,5 veces lo que tarda la firma actual (ECDSA).
+          Pero la firma pesa 36 veces más: 2,3 KB contra 64 bytes. Resistir al cuántico es rápido; lo que se paga es espacio.</p>
+
+        <h3 class="intro-sub">Cómo recorrer la demo</h3>
+        <ol class="intro-pasos">
+          <li><strong>01 Validación:</strong> firmamos un mensaje e intentamos engañar a cada método. Todos detectan el engaño.</li>
+          <li><strong>02 Ataque Lamport:</strong> qué pasa si alguien usa dos veces una llave de un solo uso. Spoiler: una atacante falsifica una transferencia.</li>
+          <li><strong>03 Árbol de Merkle:</strong> cómo una sola llave pública sirve para 16 firmas, y por qué la número 17 se rechaza.</li>
+        </ol>
+
+        <details class="glosario">
+          <summary>Glosario rápido</summary>
+          <dl>
+            <dt>Huella (hash)</dt><dd>Resumen de 32 bytes de un mensaje. Cambiar una letra cambia la huella por completo.</dd>
+            <dt>Llave privada y llave pública</dt><dd>La privada la guarda quien firma; la pública se comparte para que cualquiera compruebe sus firmas.</dd>
+            <dt>Bit</dt><dd>Un 0 o un 1. La huella tiene 256.</dd>
+            <dt>Byte (B)</dt><dd>8 bits. 1 KB son unos mil bytes.</dd>
+            <dt>w</dt><dd>Cuántos peldaños tiene cada escalera de WOTS. Más peldaños: firma más chica, pero más cálculo.</dd>
+            <dt>Estado</dt><dd>La cuenta de qué llaves ya se usaron. Si se pierde, se puede repetir una llave sin querer.</dd>
+          </dl>
+        </details>
+      </div>
+    </details>
     <!-- ==================== PARTE 1 ==================== -->
     <section id="view-p1" class="view active">
       <div class="section-head">
@@ -58,6 +108,12 @@
           </div>
           <button class="btn btn-primary" id="btn-p1-run">▶ Ejecutar validación</button>
         </div>
+      </div>
+
+      <div class="guia">
+        <div><h3>Qué estás viendo</h3><p>Firmamos tu mensaje con las cinco variantes y luego intentamos engañarlas de dos formas: cambiando el mensaje y presentando una firma hecha con otra llave.</p></div>
+        <div><h3>En qué fijarse</h3><p>Cambia una sola letra del mensaje y vuelve a ejecutar: la huella (el texto largo en el recuadro) cambia por completo. Más abajo verás cuánto pesa cada firma.</p></div>
+        <div><h3>Por qué importa</h3><p>Una firma solo sirve si detecta cualquier engaño. Las cinco lo detectan; lo que las diferencia es el tamaño.</p></div>
       </div>
 
       <div class="avalanche-grid">
@@ -99,6 +155,12 @@
           <button class="btn btn-amber" id="btn-p2-step">+ Interceptar firma (k+1)</button>
           <button class="btn btn-danger" id="btn-p2-auto">⚡ Ejecutar ataque completo</button>
         </div>
+      </div>
+
+      <div class="guia">
+        <div><h3>Qué estás viendo</h3><p>Simulamos un descuido: alguien firma 6 pagos con la misma llave de un solo uso. Mallory, la atacante, junta los sellos secretos que se van mostrando.</p></div>
+        <div><h3>En qué fijarse</h3><p>Cada cuadrito es una posición de la huella. Cuando ya se vieron los dos sellos de un cuadrito, Mallory puede imitar esa posición. Mira cómo se llena con cada firma y cómo termina falsificando «Transferir $1000 a Mallory».</p></div>
+        <div><h3>Por qué importa</h3><p>«Un solo uso» no es una sugerencia: es la regla. En nuestras 1 000 pruebas, el ataque funcionó siempre y en milésimas de segundo.</p></div>
       </div>
 
       <div class="p2-layout">
@@ -191,6 +253,12 @@
           <button class="btn btn-primary" id="btn-p3-auto">▶ Auto-firmar hasta 16</button>
           <button class="btn btn-danger" id="btn-p3-illegal" style="display:none;">⛔ Intentar firma #17 (Ilegal)</button>
         </div>
+      </div>
+
+      <div class="guia">
+        <div><h3>Qué estás viendo</h3><p>Firmamos transacciones una a una. Cada firma usa una hoja nueva del árbol y lleva las piezas necesarias para comprobar que esa hoja pertenece al árbol publicado.</p></div>
+        <div><h3>En qué fijarse</h3><p>Haz clic en una hoja ya usada: el camino iluminado muestra cómo quien verifica sube desde la hoja hasta la copa. En la firma 17 el sistema se niega: ya no quedan hojas.</p></div>
+        <div><h3>Por qué importa</h3><p>Una sola llave pública de 32 bytes alcanza para 16 firmas. A cambio, quien firma debe recordar qué hojas usó; si lo olvida, vuelve el problema de la pestaña 02.</p></div>
       </div>
 
       <div class="merkle-status-bar">
