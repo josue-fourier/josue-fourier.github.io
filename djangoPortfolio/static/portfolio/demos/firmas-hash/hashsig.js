@@ -2,7 +2,7 @@
  * Firmas basadas en hash (Lamport, WOTS y árbol de Merkle) con SHA-256.
  *
  * Traducción a JavaScript, línea por línea, de lamport.py y merkle_wots.py del proyecto
- * TEL252 del equipo Hashquantum (grupo 12, UTFSM):
+ * TEL252 del equipo Hashquantum (grupo 7, UTFSM):
  * https://github.com/josue-fourier/Tareas-TEL252-Crypto-2026-2/tree/main/Proyecto/codigo
  * scripts/test_firmas_hash.js comprueba que produce los mismos bytes que el Python.
  *
