@@ -1,0 +1,110 @@
+# CI/CD on the self-hosted Gitea runner (same server as production, no public IP needed).
+# - tests: every push and pull request, inside the production image, against Postgres.
+# - deploy: only pushes to main, only after tests pass, only while repo variable DEPLOY_ENABLED == 'true'.
+# Based on Web-SOS's ci.yml: zero-downtime swap of web (nginx re-resolves it every 5 s).
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Tests en la imagen de producción
+        run: |
+          set -eu
+          ID="ci-${{ gitea.run_id }}"
+          cleanup() { docker rm -f "$ID-db" >/dev/null 2>&1 || true; docker network rm "$ID" >/dev/null 2>&1 || true; docker rmi "portfolio-ci:$ID" >/dev/null 2>&1 || true; }
+          trap cleanup EXIT
+          docker network create "$ID" >/dev/null
+          docker run -d --name "$ID-db" --network "$ID" \
+            -e POSTGRES_DB=ci -e POSTGRES_USER=ci -e POSTGRES_PASSWORD=ci postgres:15-alpine >/dev/null
+          docker build -q -t "portfolio-ci:$ID" .
+          until docker exec "$ID-db" pg_isready -q -U ci -d ci; do sleep 1; done
+          docker run --rm --network "$ID" --entrypoint "" \
+            -e SECRET_KEY=ci -e DEBUG=False \
+            -e POSTGRES_DB=ci -e POSTGRES_USER=ci -e POSTGRES_PASSWORD=ci -e POSTGRES_HOST="$ID-db" \
+            "portfolio-ci:$ID" sh -c "python manage.py makemigrations --check --dry-run && python manage.py test"
+
+  deploy:
+    needs: tests
+    if: gitea.ref == 'refs/heads/main' && gitea.event_name != 'pull_request' && vars.DEPLOY_ENABLED == 'true'
+    runs-on: docker-cli
+    container:
+      image: docker:cli
+      volumes:
+        - /home/f0ur13r/josue-fourier.github.io:/home/f0ur13r/josue-fourier.github.io
+    env:
+      REPO: /home/f0ur13r/josue-fourier.github.io
+      SHA: ${{ gitea.sha }}
+      NTFY_URL: ${{ vars.NTFY_URL }}
+    steps:
+      - name: Herramientas
+        run: apk add --no-cache git curl su-exec >/dev/null
+
+      - name: Desplegar
+        run: |
+          set -eu
+          cd "$REPO"
+          # git runs as the repo owner so .git keeps its permissions; docker needs root (socket)
+          g() { su-exec 1000:1000 env HOME=/tmp git -c safe.directory="$REPO" "$@"; }
+
+          if [ -n "$(g status --porcelain --untracked-files=no)" ]; then
+            echo "El checkout de producción tiene cambios locales: no se despliega." >&2; exit 1
+          fi
+          ANTES=$(g rev-parse HEAD)
+
+          mkdir -p backups
+          RESPALDO="backups/pre-deploy_$(date +%F_%H%M).sql"
+          docker compose exec -T db sh -c 'pg_dump -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c -O' > "$RESPALDO"
+          chown 1000:1000 backups "$RESPALDO"
+          [ -s "$RESPALDO" ] || { echo "Respaldo vacío" >&2; exit 1; }
+
+          g fetch -q "https://deploy:${{ gitea.token }}@whitewolf.hamlet-ayu.ts.net:3000/${{ gitea.repository }}.git" main
+          g merge -q --ff-only "$SHA"
+          g update-ref refs/remotes/origin/main "$SHA"  # fetch by URL leaves origin/main stale ("ahead N")
+
+          # nginx configs are single-file bind mounts: --build does not reload them. Before the swap, so nginx already re-resolves
+          g diff --quiet "$ANTES" "$SHA" -- nginx/default.conf || docker compose up -d --no-deps --force-recreate nginx
+          docker compose build web huey
+          docker compose run --rm --no-deps web python manage.py migrate --noinput
+
+          # Zero-downtime swap: start the new web next to the old one, wait until healthy, then drop the old
+          VIEJO=$(docker compose ps -q web)
+          docker compose up -d --no-deps --no-recreate --scale web=2 web
+          NUEVO=$(docker compose ps -q web | grep -vxF "${VIEJO:-ninguno}")
+          OK=""
+          for i in $(seq 1 60); do
+            [ "$(docker inspect -f '{{.State.Health.Status}}' "$NUEVO")" = healthy ] && { OK=1; break; }
+            sleep 3
+          done
+          if [ -z "$OK" ]; then
+            docker logs --tail 80 "$NUEVO" >&2
+            docker rm -f "$NUEVO" >/dev/null  # the old container keeps serving
+            echo "El web nuevo no quedó healthy: se mantiene la versión anterior." >&2; exit 1
+          fi
+          sleep 6  # nginx re-resolves every 5 s: let it see the new container first
+          [ -z "$VIEJO" ] || { docker stop -t 30 $VIEJO >/dev/null; docker rm $VIEJO >/dev/null; }
+          docker compose up -d  # the rest (workers get the new image); web is already current
+
+          docker compose ps
+          [ "$(docker inspect -f '{{.State.Health.Status}}' "$(docker compose ps -q web)")" = healthy ]
+          curl -sf -o /dev/null https://josnic.cl/es/
+          echo "Desplegado ${SHA} (antes ${ANTES}); respaldo ${RESPALDO}" | tee /tmp/resumen
+
+      - name: Avisar
+        if: always()
+        run: |
+          [ -n "$NTFY_URL" ] || exit 0
+          if [ "${{ job.status }}" = success ]; then
+            curl -s -H "Title: josnic.cl desplegado" -H "Tags: rocket" -d "$(cat /tmp/resumen)" "$NTFY_URL" >/dev/null
+          else
+            curl -s -H "Title: josnic.cl: falló el despliegue" -H "Tags: warning" -H "Priority: high" \
+              -d "Commit ${SHA}. Revisa ${{ gitea.server_url }}/${{ gitea.repository }}/actions" "$NTFY_URL" >/dev/null
+          fi
